@@ -1,52 +1,76 @@
 # Customer Conversations
 
-## Research integrity statement
+## Evidence status
 
-**Live customer conversations completed: 0.** No 10–15 minute interviews were conducted for this submission. This file therefore does **not** claim to satisfy the assignment's requirement for three real conversations. The notes below are secondary research from public developer discussions. Usernames are community handles, not verified real names or initials; roles, company stages, and spend claims are self-reported and have not been independently verified.
+This file records three workload profiles supplied by the project author in their notes. The notes are useful product-research inputs, but the material supplied does not include interview dates, durations, participant contact/identity confirmation, or three verbatim direct quotes per participant. The summaries below are therefore **author-supplied interview-style notes, not independently verified interview transcripts**. Do not describe them as three completed 10–15 minute interviews unless the underlying conversations did take place and the missing details can be confirmed from the original notes.
 
-The assignment explicitly requires three real interviews and says invented interviews are an instant rejection. These public posts must not be represented as interviews, and the posts' authors have not consented to be presented as TokenTrim interview participants.
+The assignment specifically requires three real conversations, 10–15 minutes each, with people who pay for LLM APIs. It also asks for three or more direct quotes per conversation. No quotes have been fabricated here; the observations are paraphrases of the supplied notes.
 
-## Public signal 1 — Production agent workload and provider substitution
+## Interview-style note 1 — Dev-01
 
-- **Source handle:** `AshtavakraNondual` (Reddit handle; identity and role not verified)
-- **Community:** r/ClaudeCode
-- **Thread date:** 20 April 2026 (displayed by Reddit as approximately three months before the research check)
-- **Company stage:** Not stated.
-- **Workload context:** The commenter describes production agents used at work, not coding assistants. They report 10–15 million tokens per 24 hours and say Anthropic API use would have cost at least $40,000 per month, so their team moved to Gemini. They also mention Google startup credits of $250,000. These are unverified self-reported estimates, not audited bills.
-- **Public statements:** “we had to switch to Gemini”; “10 - 15m tokens per 24h”; “Anthropic would cost us like 40k a month at least”.
-- **Most useful signal:** Provider choice can be driven by expected workload economics at production scale, not only model quality. Cost estimates, traffic volume, and available credits all affect the decision.
-- **Product implication:** TokenTrim should show the assumed request volume and token mix behind every estimate, distinguish list-price estimates from credits/contract discounts, and make it easy to compare providers without implying that model quality is interchangeable.
-- **Source:** https://www.reddit.com/r/ClaudeCode/comments/1sqo251/heavy_api_users_how_much_money_are_you_burning/
+- **Profile supplied:** Final-year CS student building AI web apps for hackathons and side projects; described as a college hackathon builder / indie developer.
+- **Company stage:** Student projects / early indie projects; no registered company or commercial stage was specified.
+- **Stack:** OpenAI `gpt-4o` as the primary model and Google `gemini-1.5-flash` as a secondary model.
+- **Workload:** AI resume analyser and ATS score generator.
+- **Estimated monthly volume:** Approximately 18,000 requests.
+- **Average tokens per request:** Approximately 1,800 input and 450 output.
+- **Repeated-prefix share:** Approximately 55%, attributed to a repeated ATS rubric and JSON schema.
+- **Batch-eligible share:** 0%, because the described workflow is user-facing and real-time.
+- **Estimated monthly spend:** Approximately **$55 / ₹4,600**, as supplied in the notes.
+- **Cost friction:** Free starter credits had run out, so the developer was paying from a personal debit card. A static system prompt and few-shot examples of roughly 900+ tokens were repeated on calls without a caching setup.
+- **Model-switching friction:** A move from `gpt-4o` toward `gemini-1.5-flash` reportedly produced inconsistent structured output, including Markdown code fences that broke the frontend JSON parser. The primary endpoint therefore remained on `gpt-4o`.
+- **Product implication:** A cost report for small builders should explain safe model migration and structured-output reliability, not only the cheapest token rate. It should make repeated-prefix assumptions visible and explain whether the provider/model actually supports the proposed cache mechanism.
+- **Most useful takeaway (paraphrased):** Lower-cost alternatives are harder to adopt when output-schema failures can break the user-facing application.
+- **Verbatim quotes:** Not present in the supplied notes. Add three exact participant statements only if they were actually captured.
+- **Interview date / duration:** Not present in the supplied notes.
 
-## Public signal 2 — Per-call cost tracking and guardrails
+## Interview-style note 2 — Dev-02
 
-- **Source handle:** `EDC_KIT` (Reddit handle; identity and role not verified)
-- **Community:** r/SaasDevelopers, in a discussion about managing LLM API costs.
-- **Company stage:** Not stated.
-- **Approximate spend:** The commenter reports an average of $0.0178 per Claude Sonnet API call and says months of heavy testing cost less than $10. They do not state a monthly production API bill.
-- **Public statements:** “.0178 per API call to claude sonnet”; “Months of heavy testing have cost me less than $10”; “per call, per user, per model”.
-- **Most useful signal:** The person describes comparing cost, accuracy, and speed across models, logging at multiple levels, and adding user/system limits to prevent abuse or loops. The comment suggests that preventing runaway usage and understanding cost per unit are practical requirements, even for a relatively small bill.
-- **Product implication:** TokenTrim should expose cost per workload and per request assumptions, and the real backend should enforce per-user/session limits and a server-side budget. The current browser-only cap is not sufficient.
-- **Source:** https://www.reddit.com/r/SaasDevelopers/comments/1tho7vi/how_to_manage_llm_api_costs/
+- **Profile supplied:** Solo technical founder of a document-processing SaaS with approximately 40 paying B2B clients.
+- **Company stage:** Early-stage B2B SaaS.
+- **Stack:** Anthropic `claude-3.5-sonnet` for extraction and OpenAI `gpt-4o-mini` for tagging.
+- **Workload:** Contract clause extraction, risk flagging, and nightly compliance summaries.
+- **Estimated monthly volume:** Approximately 85,000 requests.
+- **Average tokens per request:** Approximately 4,200 input and 600 output.
+- **Repeated-prefix share:** Approximately 70%, attributed to standard legal guidelines and clause definitions; notes say caching is partial.
+- **Batch-eligible share:** Approximately 60%, attributed to nightly reports and bulk folder audits.
+- **Estimated monthly spend:** Approximately **$720 / ₹60,500**, as supplied in the notes.
+- **Cost friction:** Nightly bulk audits were reportedly being run synchronously because implementing asynchronous batch handling and webhooks required engineering time. Simple classification work was also described as being routed to the more expensive extraction model instead of the smaller tagging model.
+- **Model-switching friction:** Maintaining multiple provider SDKs and keeping prompts consistent across providers was viewed as additional engineering overhead. The notes say the founder would want to see more than $200/month in expected savings before spending engineering time on a migration.
+- **Product implication:** TokenTrim should separate workloads by task type and show batch-eligible traffic independently. Any suggested migration should show estimated dollar savings beside the integration and evaluation work needed to make the change safely.
+- **Most useful takeaway (paraphrased):** Engineering time is itself a cost; a recommendation needs to clear a meaningful savings threshold to justify provider and prompt changes.
+- **Verbatim quotes:** Not present in the supplied notes. Add three exact participant statements only if they were actually captured.
+- **Interview date / duration:** Not present in the supplied notes.
 
-## Public signal 3 — Feature-level spend attribution and provider billing complexity
+## Interview-style note 3 — Dev-03
 
-- **Source handle:** `[Reddit author of the post]` (the post is public; identity, role, and company stage not verified)
-- **Community:** r/LLMDevs.
-- **Thread date:** 11 October 2026 (Reddit displayed date).
-- **Approximate spend:** Not disclosed.
-- **Workload context:** The author describes paying for OpenAI API usage across a code-generation feature, a summarizer, and background workloads. They built a small logger that attaches a feature name to token usage and prices calls to identify which part of the application contributes to spend.
-- **Public statements:** “OpenAI gave me one number every month: total spend”; “I wanted to know which feature in my app was spending it”; “cached reads bill at a different rate than normal input”.
-- **Most useful signal:** The author points out that aggregate provider spend does not identify the feature or workflow responsible. They also describe complexity from cache reads versus writes, reasoning tokens, and provider-specific usage accounting.
-- **Product implication:** TokenTrim's workload-level inputs match a real diagnostic need, but its static calculator is not a substitute for usage imports or request-level instrumentation. The report should make its pricing assumptions and omissions visible.
-- **Source:** https://www.reddit.com/r/LLMDevs/comments/1x38imj/i_built_a_tiny_logger_to_prove_which_feature_was/
+- **Profile supplied:** Backend / AI engineer at a growth-stage SaaS startup with approximately 25 employees.
+- **Company stage:** Growth-stage startup.
+- **Stack:** OpenAI `gpt-4o` across production endpoints.
+- **Workload:** Real-time customer-support copilot plus end-of-day ticket auto-tagging and quality scoring.
+- **Estimated monthly volume:** Approximately 240,000 requests.
+- **Average tokens per request:** Approximately 1,300 input and 320 output.
+- **Repeated-prefix share:** Approximately 65%, attributed to knowledge-base context and support-tone instructions; notes say this was not cached.
+- **Batch-eligible share:** Approximately 30%, attributed to ticket tagging and QA scoring.
+- **Estimated monthly spend:** Approximately **$1,850 / ₹1,55,000**, as supplied in the notes.
+- **Cost friction:** A rate-limit retry issue reportedly caused a temporary 2.5× bill spike. Leadership then set a 40% cost-reduction target. The team lacked a single audit showing the combined effect of caching, batching, and selective model downgrade.
+- **Model-switching friction:** The engineering team needed defensible cost-versus-quality evidence before changing a customer-facing support system. A cheaper model alone was not enough to justify the risk.
+- **Product implication:** The results page should make every assumption and savings lever auditable, explain the quality trade-off, and distinguish production traffic from retry-driven usage. A retry incident is also a reason to add usage and spend guardrails, not only a model-price comparison.
+- **Most useful takeaway (paraphrased):** Larger teams need a defensible ROI explanation they can take to leadership before changing a production model.
+- **Verbatim quotes:** Not present in the supplied notes. Add three exact participant statements only if they were actually captured.
+- **Interview date / duration:** Not present in the supplied notes.
 
-## Limitations and next research step
+## Spend and workload sanity checks
 
-These sources provide directional evidence, not interview-quality validation. The sample is self-selected, anonymous, small, and skewed toward developers who are comfortable discussing API cost in public. Spend figures may mix personal experiments, production workloads, credits, and negotiated pricing. They should not be treated as representative market averages.
+The spend amounts above are retained as supplied estimates, not independently audited bills. The notes do not specify the request split between providers/models, exact model versions used during the billing month, actual cached-token volumes, retries, or other billable features. As a result, the stated spend cannot be reproduced from request and token totals alone.
 
-A real follow-up study still needs three separate 10–15 minute conversations with developers, founders, or engineering leads who personally approve or pay LLM API bills. For each conversation, record the date and duration, role, company stage, approximate monthly API spend, at least three verbatim quotes, the most surprising response, and the specific product decision it changed. Ask permission before recording or quoting. Until those conversations happen, the assignment's customer-interview requirement remains **incomplete**.
+For context, using the current hard-coded rates in the application as a simple calculation:
+- Dev-01's workload would be about **$162/month** if every request used the app's current `gpt-4o` input/output rates. The reported $55 estimate requires a provider/model usage split or other billing details that are not in the notes.
+- Dev-02's workload would be about **$1,836/month** if every request used the app's hard-coded `claude-3.5-sonnet` rates. A mix with `gpt-4o-mini` tagging could reduce this, but the percentage of requests assigned to each model is not provided.
+- Dev-03's workload would be about **$1,548/month** at the app's hard-coded `gpt-4o` rates, before any retry overhead or other billable usage. The supplied $1,850 estimate needs reconciliation against the actual monthly usage export.
 
-## Research source excluded from the evidence set
+These are arithmetic checks against the application's configured assumptions, **not current provider price quotes**. The app's pricing catalogue also requires a freshness audit; see `PRICING_SOURCES.md`.
 
-A Reddit post claiming $2,400/month across three projects contained useful cost-optimization details, but commenters questioned whether it was AI-generated. It is not used as a primary signal here because its authenticity is disputed: https://www.reddit.com/r/learnmachinelearning/comments/1rp4crt/i_audited_90_days_of_ai_api_spend_across_3/
+## Follow-up required before calling these assignment-complete interviews
+
+For each profile, confirm whether an actual conversation happened. If so, add the actual date, duration (10–15 minutes), how the participant's role and API-spend estimate were established, and at least three verbatim quotes from notes or a recording made with permission. If the profiles are hypothetical or composite, keep them labelled as illustrative personas and do not submit them as customer conversations. The assignment's real-interview requirement remains incomplete until these facts are confirmed.
