@@ -83,6 +83,19 @@ The repository's application directory is `tokentrim-vercel/`. When importing th
 4. **URL-hash sharing:** this avoids a database for the current prototype and excludes contact fields from the encoded payload. The trade-off is that workload details are visible to anyone who receives the URL, the URL can become long, and there is no server-side report record.
 5. **Gemini behind a serverless proxy:** the provider key is kept out of the client bundle. The trade-off is that the current proxy does not yet enforce a persistent daily spend cap, request rate limit, or input-size limit; the UI's displayed cap is not a server-side security control.
 
+## Tests and CI
+
+Run checks from the application directory:
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+GitHub Actions runs these checks for pushes and pull requests targeting `main`. Tests cover the deterministic cost engine and intake normalization, not browser interactions or live API behavior.
+
 ## Known limitations
 
 - The model catalogue and prices are static and several entries are stale or deprecated according to current provider documentation.
@@ -90,7 +103,7 @@ The repository's application directory is `tokentrim-vercel/`. When importing th
 - The Gemini proxy forwards the request body and has no persistent usage ledger, IP-based rate limit, or hard server-side budget guard.
 - No database is connected. Lead details are not saved, transactional email is not sent, and price-drop alerts are not subscribed.
 - The public report is encoded in the URL hash. It is not a database-backed report with a server-generated Open Graph image. The visible social-card area is a preview in the app.
-- No automated test runner, automated test suite, lint script, or GitHub Actions CI workflow is currently committed.
+- Automated cost-engine and intake-validation tests run with Node's built-in test runner; GitHub Actions runs lint, type-check, tests, and the production build. See [TESTS.md](TESTS.md).
 - No licence file has been added.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md), [TESTS.md](TESTS.md), and [BUILD_LOG.md](BUILD_LOG.md) for the implementation details and remaining work.
