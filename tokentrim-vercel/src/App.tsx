@@ -441,7 +441,7 @@ export default function App() {
             <div className="flex items-start gap-3 bg-emerald-950/40 border border-emerald-800/70 rounded-xl p-4 text-sm text-emerald-200">
               <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-emerald-300">Report link generated & email dispatched!</p>
+                <p className="font-semibold text-emerald-300">Shareable report link generated.</p>
                 <p className="text-emerald-200/80 mt-0.5">
                   {report.status === 'already_efficient'
                     ? 'Your shareable public report is live below. Price-drop alerts are not connected in this demo.'
