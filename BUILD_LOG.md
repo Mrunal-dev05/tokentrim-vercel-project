@@ -1,10 +1,10 @@
 # Build Log
 
-> **Author completion required before submission.** The connected repository currently shows two commits, both on 2026-12-17 IST. Git history does not support six separate daily entries or the number of hours worked. The assignment asks for six dated entries, so do not treat this evidence-only log as complete.
+> **Author completion required before submission.** The current connected Git history contains three commits, all dated 2026-12-17 in India Standard Time. It does not prove six separate days of work or record hours spent. The assignment asks for six dated entries, so this file is not yet complete.
 
 ## Day 1 — 2026-12-17
 **Hours worked:** Not recorded in Git; enter the actual hours from your notes.
-**Shipped today:** The application repository was published. The visible tree includes the React/Vite frontend, model catalogue and cost optimizer, Vercel Gemini proxy, and deployment configuration.
+**Shipped today:** The application repository was published with the React/Vite frontend, model catalogue and cost optimizer, Vercel Gemini proxy, and deployment configuration. The root README and assignment documentation were also committed.
 **Learned:** Add the actual lesson from the work session; this cannot be inferred from commit metadata.
 **Stuck on:** Add the real blocker(s), or write “None” if accurate.
 **Tomorrow:** Record the actual next task from that day.
