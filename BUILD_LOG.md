@@ -1,13 +1,13 @@
 # Build Log
 
-> **Author completion required before submission.** The current connected Git history contains three commits, all dated 2026-12-17 in India Standard Time. It does not prove six separate days of work or record hours spent. The assignment asks for six dated entries, so this file is not yet complete.
+> **Author completion required before submission.** The visible repository history contains commits on one IST calendar date only. This does not establish six separate days of work or personal hours. Use actual notes for the dates and hours; do not pad or backdate the log.
 
 ## Day 1 — 2026-12-17
-**Hours worked:** Not recorded in Git; enter the actual hours from your notes.
-**Shipped today:** The application repository was published with the React/Vite frontend, model catalogue and cost optimizer, Vercel Gemini proxy, and deployment configuration. The root README and assignment documentation were also committed.
-**Learned:** Add the actual lesson from the work session; this cannot be inferred from commit metadata.
-**Stuck on:** Add the real blocker(s), or write “None” if accurate.
-**Tomorrow:** Record the actual next task from that day.
+**Hours worked:** Not recorded in Git; enter your actual hours from notes.
+**Shipped today:** The React/Vite application and Vercel Gemini function were present in the repository. The assignment documentation was added. The deterministic cost engine and intake normalizer were separated from the React screen; 11 automated tests and a GitHub Actions CI workflow were added. CI successfully ran lint, type-check, tests, and the production build on the corrected commit.
+**Learned:** [Add what you personally learned while reviewing and working on this code. Do not copy a generic lesson.]
+**Stuck on:** The first CI run found that the quick-preset constants were not exported/imported after the cost-engine refactor. The exports/imports were corrected, and the subsequent CI run passed all four checks.
+**Tomorrow:** [Enter what you actually planned next, based on your notes.]
 
 ## Day 2 — YYYY-MM-DD
 **Hours worked:** [enter actual hours]
@@ -44,4 +44,4 @@
 **Stuck on:** [actual blocker, or None]
 **Tomorrow:** [final verification / submission step, if accurate]
 
-If a day was genuinely a day off, replace that day's entry with `Hours worked: 0` and a truthful one-line reason. Do not backdate commits or pad the log to make the timeline look longer.
+If a day was genuinely a day off, write `Hours worked: 0` and a truthful one-line reason. Do not backdate commits or invent activity to make the timeline appear longer.
