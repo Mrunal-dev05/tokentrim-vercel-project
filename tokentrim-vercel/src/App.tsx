@@ -37,7 +37,7 @@ import {
 // 1. MODEL CATALOG & PRICING DATA (18 Models across 6 Providers)
 // ============================================================================
 
-import { MODELS, TASK_TYPES, QUALITY_OPTIONS, generateFullReport, validateExtractedPayload } from './lib/costEngine.js';
+import { MODELS, TASK_TYPES, QUALITY_OPTIONS, HIGH_SPEND_PRESET, LEAN_STACK_PRESET, generateFullReport, validateExtractedPayload } from './lib/costEngine.js';
 
 const STORAGE_KEY = 'tokentrim_workloads_v2';
 const DAILY_CAP_USD = 5.0;
