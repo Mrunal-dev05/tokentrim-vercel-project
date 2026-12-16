@@ -1,107 +1,96 @@
-# TokenTrim — LLM API Cost Optimizer
+# TokenTrim by Meterline
 
-TokenTrim is a web application focused on making LLM API usage and cost easier to understand. It explores a cleaner workflow for reviewing token-related inputs, estimating API spend, and working with AI-assisted data extraction.
+TokenTrim is a React and TypeScript web app for estimating LLM API spend across a workload and comparing cost-reduction options. It currently contains a deterministic cost calculator, a Gemini-powered plain-English workload parser, and a shareable report view; it is a prototype, not a billing integration or a production lead-management system.
 
-> **Status:** Work in progress. The feature set, supported providers, and pricing coverage should be verified against the current implementation before relying on estimates.
+> **Implementation status checked:** 2026-12-17. The deployed app's exact public URL, demo video, and three repository screenshots still need to be added before submission. See the limitations below.
 
-## Why TokenTrim?
+## What the app currently does
 
-Using LLM APIs often means comparing models, understanding input and output token usage, and translating pricing into an estimated cost. TokenTrim is intended to make that process more approachable through a focused interface.
+- Provides 18 hard-coded model entries grouped across OpenAI, Anthropic, Google, Mistral, DeepSeek, and Groq-hosted Llama.
+- Lets a user enter multiple workloads manually or describe them in plain English.
+- Sends plain-English extraction requests through the Vercel function at `/api/gemini`; the API key is read from the server-side `GEMINI_API_KEY` environment variable.
+- Validates and normalizes the parsed workload fields in the browser before showing them for review.
+- Calculates estimated monthly costs and sequential savings from model selection, prompt caching, batch eligibility, routing, and an assumed Meterline committed-capacity discount.
+- Persists editable workloads in browser `localStorage`.
+- Creates a public report URL by putting a reduced workload payload in the URL hash. The email, company name, role, and spend band are not put in that payload.
 
-## Project goals
+The pricing and model catalogue are static source-code data. They need a freshness and availability audit before the savings estimates should be used for purchasing decisions. See [PRICING_SOURCES.md](PRICING_SOURCES.md).
 
-- Make token usage and API cost easier to inspect.
-- Help users understand the relationship between input/output tokens and estimated spend.
-- Present cost information in a clear, developer-friendly interface.
-- Explore AI-assisted extraction of structured information.
+## Screenshots and demo
+
+The assignment asks for at least three screenshots and a demo-video link. These assets have **not yet been committed** to this repository.
+
+- Workload input screenshot: `TODO — add under docs/screenshots/`
+- Results screenshot: `TODO — add under docs/screenshots/`
+- Shareable report screenshot: `TODO — add under docs/screenshots/`
+- Demo video: `TODO — add the hosted video URL`
 
 ## Tech stack
 
-The project scaffold is based on:
+- React 18 and TypeScript
+- Vite 5
+- Tailwind CSS 3
+- Recharts for the savings chart
+- Lucide React for icons
+- Vercel serverless function for the Gemini API proxy
+- Browser `localStorage` and URL hash for local workload persistence and shareable report data
 
-- **React** — component-based UI
-- **TypeScript** — typed application code
-- **Vite** — development server and build tooling
-- **Tailwind CSS** — utility-first styling
-- **Gemini API** — AI-assisted extraction, where configured
-
-The stack and integrations may evolve as development continues.
+The application source is currently in the `tokentrim-vercel/` subdirectory.
 
 ## Run locally
 
-### Requirements
-
-- Node.js (LTS recommended)
-- npm
-- A Gemini API key if the AI-assisted functionality is enabled
-
-### 1. Clone the repository
+Requirements: Node.js and npm.
 
 ```bash
-git clone https://github.com/Mrunal-dev05/tokentrim.git
-cd tokentrim
-```
-
-### 2. Install dependencies
-
-```bash
+git clone https://github.com/Mrunal-dev05/tokentrim-vercel-project.git
+cd tokentrim-vercel-project/tokentrim-vercel
 npm install
-```
-
-### 3. Configure environment variables
-
-If the backend integration requires a Gemini key, add it to your local environment using the variable name expected by the server-side code. For example:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key
-```
-
-Do not commit real API keys. Keep local environment files out of Git and configure production secrets in your hosting provider's environment settings.
-
-### 4. Start the development server
-
-```bash
 npm run dev
 ```
 
-Open the local URL printed in the terminal (Vite commonly uses `http://localhost:5173`).
+Vite prints the local development URL in the terminal. The Vite development server serves the frontend; it does not itself run the Vercel function in `api/gemini.js`. To exercise that function locally, use a Vercel development environment and configure `GEMINI_API_KEY` there.
 
-### 5. Build for production
+### Build
 
 ```bash
 npm run build
-```
-
-To preview the production build:
-
-```bash
 npm run preview
 ```
 
+The build script runs `tsc -b` followed by `vite build`.
+
+## Environment variables
+
+Configure this variable in the Vercel project settings for the `tokentrim-vercel` root directory:
+
+```env
+GEMINI_API_KEY=your_private_gemini_api_key
+```
+
+Do not add a real key to the repository or to a browser-exposed `VITE_*` variable. The serverless function reads `process.env.GEMINI_API_KEY`.
+
 ## Deployment
 
-The frontend is intended to be deployable on Vercel:
+The repository's application directory is `tokentrim-vercel/`. When importing the repository into Vercel, set the project Root Directory to `tokentrim-vercel`, use the Vite preset, build command `npm run build`, and output directory `dist`. Add `GEMINI_API_KEY` as a server-side environment variable if AI intake is required.
 
-1. Import the GitHub repository into Vercel.
-2. Select the Vite framework preset.
-3. Use `npm run build` as the build command.
-4. Use `dist` as the output directory.
-5. Add any required environment variables in the Vercel project settings.
-6. Deploy, then test the live application and any server-side API routes.
+**Live deployment URL:** `TODO — add and verify the public Vercel URL`.
 
-If Gemini requests are handled by a server-side route, ensure that route is compatible with the Vercel runtime. Never place a private API key in browser-exposed client code.
+## Decisions and trade-offs
 
-## Important notes
+1. **React + TypeScript + Vite:** this keeps the UI component-based and provides a fast local development/build loop. The trade-off is that server-side functionality is limited to a Vercel function rather than a full application server.
+2. **Deterministic cost calculations:** the LLM is used only to turn a natural-language description into structured workload input. Cost arithmetic and optimization are regular application code, which makes the calculation path inspectable. The trade-off is that the current hand-maintained model ranks and rates require regular human updates.
+3. **Browser localStorage:** this preserves workload form state without requiring an account or database. The trade-off is that data is tied to one browser and is not synchronized across devices.
+4. **URL-hash sharing:** this avoids a database for the current prototype and excludes contact fields from the encoded payload. The trade-off is that workload details are visible to anyone who receives the URL, the URL can become long, and there is no server-side report record.
+5. **Gemini behind a serverless proxy:** the provider key is kept out of the client bundle. The trade-off is that the current proxy does not yet enforce a persistent daily spend cap, request rate limit, or input-size limit; the UI's displayed cap is not a server-side security control.
 
-- Treat cost figures as estimates unless they are validated against the provider's current official pricing.
-- Actual invoices can differ due to provider-specific billing rules, cached tokens, tools, discounts, taxes, and other usage.
-- AI-generated or extracted values can be incorrect; review them before using them.
-- Provider and model coverage should be documented as it is implemented and tested.
+## Known limitations
 
-## Contributing
+- The model catalogue and prices are static and several entries are stale or deprecated according to current provider documentation.
+- The frontend's `$5/day` AI cap and per-session request counter are React state. They reset with the page and are not enforced by the serverless function.
+- The Gemini proxy forwards the request body and has no persistent usage ledger, IP-based rate limit, or hard server-side budget guard.
+- No database is connected. Lead details are not saved, transactional email is not sent, and price-drop alerts are not subscribed.
+- The public report is encoded in the URL hash. It is not a database-backed report with a server-generated Open Graph image. The visible social-card area is a preview in the app.
+- No automated test runner, automated test suite, lint script, or GitHub Actions CI workflow is currently committed.
+- No licence file has been added.
 
-Bug reports and improvement ideas are welcome. When opening an issue, include clear reproduction steps and relevant example inputs. Never include API keys, credentials, or private user data.
-
-## License
-
-No license has been added yet. Until a license is specified, the repository remains under the default copyright terms.
+See [ARCHITECTURE.md](ARCHITECTURE.md), [TESTS.md](TESTS.md), and [BUILD_LOG.md](BUILD_LOG.md) for the implementation details and remaining work.
