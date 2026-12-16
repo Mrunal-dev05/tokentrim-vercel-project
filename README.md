@@ -2,7 +2,7 @@
 
 TokenTrim is a React and TypeScript web app for estimating LLM API spend across a workload and comparing cost-reduction options. It currently contains a deterministic cost calculator, a Gemini-powered plain-English workload parser, and a shareable report view; it is a prototype, not a billing integration or a production lead-management system.
 
-> **Implementation status checked:** 2026-12-17. The deployed app's exact public URL, demo video, and three repository screenshots still need to be added before submission. See the limitations below.
+> **Implementation status checked:** 2026-12-17. The public Vercel URL has been verified as reachable without authentication. The demo video and three repository screenshots still need to be added before the README deliverable is complete. See the limitations below.
 
 ## What the app currently does
 
@@ -73,7 +73,7 @@ Do not add a real key to the repository or to a browser-exposed `VITE_*` variabl
 
 The repository's application directory is `tokentrim-vercel/`. When importing the repository into Vercel, set the project Root Directory to `tokentrim-vercel`, use the Vite preset, build command `npm run build`, and output directory `dist`. Add `GEMINI_API_KEY` as a server-side environment variable if AI intake is required.
 
-**Live deployment URL:** `TODO — add and verify the public Vercel URL`.
+**Live deployment URL:** https://tokentrim-vercel-project.vercel.app
 
 ## Decisions and trade-offs
 
