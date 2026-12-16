@@ -1,46 +1,49 @@
 # Tests
 
-## Current automated test status
+## Automated suite
 
-No automated test files or test runner are present in the committed application directory as of 2026-12-17. `package.json` currently defines only:
+The model catalogue, deterministic cost engine, and intake normalizer are implemented in `tokentrim-vercel/src/lib/costEngine.js`. The React application imports these same functions. The Node built-in test runner tests the shared implementation in `tokentrim-vercel/tests/costEngine.test.mjs`.
 
-- `npm run dev`
-- `npm run build`
-- `npm run preview`
+Run from the application directory:
 
-The build command runs `tsc -b && vite build`. This is a TypeScript/build check, not an automated unit or integration test suite. Therefore the assignment's minimum of eight automated tests is **not yet satisfied**.
+```bash
+cd tokentrim-vercel
+npm test
+```
 
-## Manual smoke checks to perform
+The suite contains 11 automated tests:
 
-These are suggested manual checks, not automated tests and not claimed as already passed:
+| Test | Coverage |
+|---|---|
+| Baseline token arithmetic | Input and output cost per million tokens |
+| Quality floor | Recommendation respects the minimum task rank |
+| Cache after downgrade | Cache savings use the selected model's cache rate |
+| Batch sequence | Batch applies to eligible post-cache spend |
+| Frontier routing guard | Frontier-only workloads receive no routing savings |
+| Task routing guard | Code generation is excluded from the routing lever |
+| No double-counting | Sequential lever attribution equals total cost reduction |
+| Report aggregation | Line totals, annualized savings, and report status |
+| Invalid intake rejection | Missing, empty, and malformed workload payloads |
+| Intake normalization | Unknown values, numeric bounds, label length, inferred fields |
+| Workload count cap | At most ten workload lines are normalized |
 
-1. Load the application and confirm the initial workload rows render.
-2. Add, edit, and remove workload lines; confirm at least one line must remain.
-3. Change model, task type, quality requirement, request volume, token counts, repeated-prefix share, and batch-eligible share.
-4. Refresh the page and confirm editable workloads restore from localStorage.
-5. Load each quick preset and confirm the result summary recalculates.
-6. Submit a plain-English description with Gemini configured; confirm extracted values and inferred-field labels appear for review.
-7. Submit an invalid or unavailable AI request; confirm the manual editor remains usable and an error message is shown.
-8. Generate a share URL; confirm email, company, role, and spend band are absent from the encoded workload payload.
-9. Open a generated share URL in a fresh browser session and check that the public report is reconstructed.
-10. Run `npm run build` from `tokentrim-vercel/` and confirm TypeScript and Vite complete successfully.
+## Project checks
 
-## Automated coverage to add
+Run these commands from `tokentrim-vercel/`:
 
-Before the assignment can be considered test-complete, add a test runner and implement at least eight executable tests. A reasonable initial set is:
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
-### Cost engine (at least five tests)
+The lint command is a small repository-specific source-hygiene check for accidental `debugger` statements and `console.log` calls. It is not a replacement for a full ESLint ruleset. Type-checking runs `tsc -b`; the production build runs type-checking and Vite.
 
-- Baseline input and output token cost is calculated correctly per million tokens.
-- Model downgrade chooses the cheapest candidate meeting the minimum task rank.
-- Caching savings are calculated on the recommended model after downgrade, not on the replaced model.
-- Batch savings apply only to the delay-tolerant share of the post-cache spend.
-- Routing is disabled for frontier-only workloads and unsupported task types.
-- The final committed-capacity lever is calculated from post-optimization spend, not from baseline spend.
+## Continuous integration
 
-### Intake validation (at least two tests)
+`.github/workflows/ci.yml` runs lint, type-check, tests, and the production build for pushes and pull requests targeting `main`. Confirm the latest workflow run is green in GitHub Actions before submission.
 
-- Empty, missing, or non-array `lines` payloads are rejected.
-- Unknown model, task, and quality values are normalized safely, numeric values are clamped, labels are limited, and no more than ten lines are accepted.
+## Coverage gaps
 
-These are proposed test cases, not existing test results. Once implemented, replace this section with the exact test filenames, coverage, run command, and observed result.
+The tests cover cost calculations and intake normalization. They do not yet cover React interactions, browser localStorage, URL-hash handling in a real browser, Vercel function behavior, abuse limits, or a live Gemini key. The automated suite makes no live provider requests.
