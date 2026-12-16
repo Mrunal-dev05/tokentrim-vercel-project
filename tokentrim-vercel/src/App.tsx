@@ -23,14 +23,14 @@ import {
   Lock
 } from 'lucide-react';
 import {
-  BarChart,
-  Bar,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Cell
+  Legend
 } from 'recharts';
 
 // ============================================================================
@@ -227,6 +227,7 @@ export default function App() {
   const [leadError, setLeadError] = useState(null);
   const [shareUrl, setShareUrl] = useState('');
   const [copied, setCopied] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   // View Mode: 'calculator' | 'public_report'
   const [viewMode, setViewMode] = useState('calculator');
@@ -274,16 +275,31 @@ export default function App() {
   const activeWorkloads = viewMode === 'public_report' && sharedWorkloads ? sharedWorkloads : workloads;
   const report = useMemo(() => generateFullReport(activeWorkloads), [activeWorkloads]);
 
-  const chartData = useMemo(
-    () => [
-      { name: 'Downgrade', savings: report.leverTotals.downgrade, color: '#3b82f6' },
-      { name: 'Caching', savings: report.leverTotals.caching, color: '#06b6d4' },
-      { name: 'Batching', savings: report.leverTotals.batch, color: '#8b5cf6' },
-      { name: 'Routing', savings: report.leverTotals.routing, color: '#f59e0b' },
-      { name: 'Meterline 20%', savings: report.leverTotals.meterline, color: '#10b981' }
-    ],
+  const spendComparisonData = useMemo(
+    () => report.lines.map((line) => ({
+      name: line.label,
+      current: line.currentMonthlyCost,
+      optimized: line.withMeterlineMonthlyCost
+    })),
     [report]
   );
+
+  const cacheablePrefixShare = useMemo(() => {
+    const totalInputTokens = activeWorkloads.reduce(
+      (sum, line) => sum + Number(line.monthlyRequests || 0) * Number(line.avgInputTokens || 0),
+      0
+    );
+    const repeatedInputTokens = activeWorkloads.reduce(
+      (sum, line) => sum + Number(line.monthlyRequests || 0) *
+        Number(line.avgInputTokens || 0) * Number(line.repeatedPrefixShare || 0),
+      0
+    );
+    return totalInputTokens > 0 ? Math.round((repeatedInputTokens / totalInputTokens) * 100) : 0;
+  }, [activeWorkloads]);
+
+  const efficiencyGain = report.totalCurrentMonthly > 0
+    ? Math.max(0, (1 - report.totalWithMeterlineMonthly / report.totalCurrentMonthly) * 100)
+    : 0;
 
   // Handlers
   function loadPreset(preset) {
@@ -382,11 +398,27 @@ export default function App() {
     setViewMode('public_report');
   }
 
-  function handleCopyLink() {
+  function handleShareReport() {
+    const encoded = encodeSharePayload(activeWorkloads);
+    if (!encoded) return;
+    const baseUrl = window.location.origin + window.location.pathname;
+    const generatedUrl = `${baseUrl}#report=${encoded}`;
+    window.history.replaceState(null, '', `#report=${encoded}`);
+    setShareUrl(generatedUrl);
+    setSharedWorkloads(activeWorkloads);
+    setCopied(false);
+    setShowShareModal(true);
+  }
+
+  async function handleCopyLink() {
     if (!shareUrl) return;
-    navigator.clipboard?.writeText(shareUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setLeadError('Clipboard access was blocked. Copy the report URL from the browser address bar.');
+    }
   }
 
   function returnToCalculator() {
@@ -577,16 +609,55 @@ export default function App() {
   // MAIN CALCULATOR VIEW
   // ============================================================================
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div className="tt-shell min-h-screen bg-slate-950 text-slate-100">
+      <aside className="tt-sidebar hidden md:flex" aria-label="Main navigation">
+        <div className="tt-sidebar-brand" aria-label="TokenTrim by Meterline">
+          <div className="tt-sidebar-logo"><Zap className="w-5 h-5" /></div>
+        </div>
+        <nav className="tt-sidebar-nav">
+          <button
+            type="button"
+            aria-label="Workload editor"
+            title="Workload editor"
+            onClick={() => { setShowResults(false); document.getElementById('workload-editor')?.scrollIntoView({ behavior: 'smooth' }); }}
+            className={`tt-nav-button ${showResults ? '' : 'active'}`}
+          >
+            <Layers className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Savings results"
+            title="Savings results"
+            onClick={() => { setShowResults(true); window.setTimeout(() => document.getElementById('results-dashboard')?.scrollIntoView({ behavior: 'smooth' }), 50); }}
+            className={`tt-nav-button ${showResults ? 'active' : ''}`}
+          >
+            <DollarSign className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Methodology"
+            title="Methodology"
+            onClick={() => setShowMethodology(true)}
+            className="tt-nav-button"
+          >
+            <Info className="w-5 h-5" />
+          </button>
+        </nav>
+        <div className="tt-sidebar-bottom">
+          <ShieldCheck className="w-5 h-5" />
+          <span>SAFE</span>
+        </div>
+      </aside>
+      <main className="tt-main">
+      <div className="tt-content max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
         {/* 1. HEADER & CONTROLS */}
-        <header className="space-y-5 border-b border-slate-800 pb-6">
+        <header className="tt-topbar space-y-5 border-b border-slate-800 pb-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-400">
                 <Zap className="w-3.5 h-3.5" /> TokenTrim by Meterline
               </div>
-              <h1 className="text-3xl font-bold tracking-tight text-white mt-1">
+              <h1 className="tt-page-title text-3xl font-bold tracking-tight text-white mt-1">
                 LLM API Cost Optimizer
               </h1>
               <p className="text-slate-400 text-sm mt-1">
@@ -659,7 +730,7 @@ export default function App() {
 
         {/* 2. PLAIN-ENGLISH INTAKE (GEMINI API) */}
         {aiEnabled ? (
-          <section className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 space-y-4">
+          <section className="tt-intake-card bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-blue-400" />
@@ -672,9 +743,9 @@ export default function App() {
               </span>
             </div>
 
-            <form onSubmit={handlePlainEnglishSubmit} className="space-y-3">
+            <form onSubmit={handlePlainEnglishSubmit} className="tt-intake-form space-y-3">
               <textarea
-                rows={3}
+                rows={1}
                 maxLength={1500}
                 value={plainText}
                 onChange={(e) => setPlainText(e.target.value)}
@@ -726,7 +797,7 @@ export default function App() {
         )}
 
         {/* 3. MULTI-LINE WORKLOAD EDITOR */}
-        <section className="space-y-4">
+        <section id="workload-editor" className="tt-workloads-section space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Layers className="w-5 h-5 text-blue-400" />
@@ -747,7 +818,7 @@ export default function App() {
             {workloads.map((line) => (
               <div
                 key={line.id}
-                className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4"
+                className="tt-workload-card bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4"
               >
                 {/* Line Title + Remove */}
                 <div className="flex items-center justify-between gap-4">
@@ -1014,43 +1085,38 @@ export default function App() {
 
         {/* 4. RESULTS DASHBOARD */}
         {showResults && (
-          <section className="space-y-8 border-t border-slate-800 pt-8">
+          <section id="results-dashboard" className="tt-results space-y-8 border-t border-slate-800 pt-8">
+            <div className="tt-results-heading flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="tt-eyebrow">AUDIT OVERVIEW</p>
+                <h2 className="text-2xl font-bold text-white">Deterministic Savings Results</h2>
+                <p className="text-sm text-slate-400 mt-1">A workload-by-workload view of current and optimized monthly spend.</p>
+              </div>
+              <button type="button" onClick={handleShareReport} className="tt-share-button inline-flex items-center justify-center gap-2">
+                <Share2 className="w-4 h-4" /> Share Report
+              </button>
+            </div>
             {/* Headline KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
-                <p className="text-xs uppercase tracking-wider text-slate-400">
-                  Current Monthly Spend
-                </p>
-                <p className="text-3xl font-bold text-white mt-1.5">
-                  ${report.totalCurrentMonthly.toLocaleString()}
-                </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  ${(report.totalCurrentMonthly * 12).toLocaleString()}/yr annualized
-                </p>
+            <div className="tt-kpi-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              <div className="tt-kpi-card">
+                <p className="tt-kpi-label">Total Spend</p>
+                <p className="tt-kpi-value">${report.totalCurrentMonthly.toLocaleString()}</p>
+                <p className="tt-kpi-foot">${(report.totalCurrentMonthly * 12).toLocaleString()} annualized</p>
               </div>
-
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
-                <p className="text-xs uppercase tracking-wider text-slate-400">
-                  Optimized Monthly Spend
-                </p>
-                <p className="text-3xl font-bold text-emerald-400 mt-1.5">
-                  ${report.totalWithMeterlineMonthly.toLocaleString()}
-                </p>
-                <p className="text-xs text-slate-400 mt-1">
-                  ${report.totalOptimizedMonthly.toLocaleString()}/mo without Meterline 20%
-                </p>
+              <div className="tt-kpi-card">
+                <p className="tt-kpi-label">Optimized Spend</p>
+                <p className="tt-kpi-value text-emerald-300">${report.totalWithMeterlineMonthly.toLocaleString()}</p>
+                <p className="tt-kpi-foot">${report.totalOptimizedMonthly.toLocaleString()} before Meterline rate</p>
               </div>
-
-              <div className="bg-blue-950/40 border border-blue-700/60 rounded-xl p-5">
-                <p className="text-xs uppercase tracking-wider text-blue-300">
-                  Projected Annual Savings
-                </p>
-                <p className="text-3xl font-bold text-blue-400 mt-1.5">
-                  ${report.annualSavingsWithMeterline.toLocaleString()}/yr
-                </p>
-                <p className="text-xs text-blue-200/80 mt-1">
-                  ${report.totalMonthlySavings.toLocaleString()}/mo saved (${report.annualSavingsWithoutMeterline.toLocaleString()}/yr self-serve)
-                </p>
+              <div className="tt-kpi-card tt-kpi-highlight">
+                <p className="tt-kpi-label">Total Savings</p>
+                <p className="tt-kpi-value text-emerald-300">${report.totalMonthlySavings.toLocaleString()}<span className="text-sm font-semibold text-emerald-200"> /mo</span></p>
+                <p className="tt-kpi-foot">${report.annualSavingsWithMeterline.toLocaleString()} projected annually</p>
+              </div>
+              <div className="tt-kpi-card">
+                <p className="tt-kpi-label">Efficiency Gain</p>
+                <p className="tt-kpi-value text-sky-300">{efficiencyGain.toFixed(1)}%</p>
+                <p className="tt-kpi-foot">{cacheablePrefixShare}% of input tokens are repeated-prefix candidates</p>
               </div>
             </div>
 
@@ -1095,37 +1161,39 @@ export default function App() {
               </div>
             )}
 
-            {/* Savings by Lever Chart */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
-                <h3 className="text-base font-semibold text-white">
-                  Monthly Savings by Optimization Lever ($ USD)
-                </h3>
-                <span className="text-xs text-slate-400">
-                  Sequential non-overlapping attribution
-                </span>
+            {/* Current vs optimized spend chart */}
+            <div className="tt-chart-card bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                  <p className="tt-eyebrow">WORKLOAD INPUT</p>
+                  <h3 className="text-base font-semibold text-white">Current vs optimized spend</h3>
+                </div>
+                <span className="text-xs text-slate-400">USD / month · by workload</span>
               </div>
-              <div className="h-64 w-full">
+              <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 5, right: 16, left: 0, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} />
-                    <YAxis stroke="#94a3b8" fontSize={12} tickFormatter={(v) => `$${v}`} />
+                  <AreaChart data={spendComparisonData} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+                    <defs>
+                      <linearGradient id="ttCurrentFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#fb7185" stopOpacity={0.30} />
+                        <stop offset="95%" stopColor="#fb7185" stopOpacity={0.015} />
+                      </linearGradient>
+                      <linearGradient id="ttOptimizedFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#10b981" stopOpacity={0.30} />
+                        <stop offset="95%" stopColor="#10b981" stopOpacity={0.015} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 5" stroke="#1e2a3a" vertical={false} />
+                    <XAxis dataKey="name" stroke="#718096" fontSize={11} tickLine={false} axisLine={false} />
+                    <YAxis stroke="#718096" fontSize={11} tickFormatter={(value) => `$${Number(value).toLocaleString()}`} tickLine={false} axisLine={false} />
                     <Tooltip
-                      formatter={(val) => [`$${Number(val).toLocaleString()}/mo`, 'Monthly Savings']}
-                      contentStyle={{
-                        backgroundColor: '#0f172a',
-                        borderColor: '#334155',
-                        borderRadius: '8px',
-                        color: '#f8fafc'
-                      }}
+                      formatter={(value, name) => [`$${Number(value).toLocaleString()}/mo`, name === 'current' ? 'Current spend' : 'Optimized spend']}
+                      contentStyle={{ backgroundColor: '#0b1626', borderColor: '#26384d', borderRadius: '12px', color: '#f8fafc' }}
                     />
-                    <Bar dataKey="savings" radius={[6, 6, 0, 0]}>
-                      {chartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Bar>
-                  </BarChart>
+                    <Legend wrapperStyle={{ fontSize: '11px', color: '#94a3b8' }} />
+                    <Area type="monotone" dataKey="current" name="Current spend" stroke="#fb7185" strokeWidth={2.5} fill="url(#ttCurrentFill)" activeDot={{ r: 4 }} />
+                    <Area type="monotone" dataKey="optimized" name="Optimized spend" stroke="#10b981" strokeWidth={2.5} fill="url(#ttOptimizedFill)" activeDot={{ r: 4 }} />
+                  </AreaChart>
                 </ResponsiveContainer>
               </div>
             </div>
@@ -1288,7 +1356,55 @@ export default function App() {
             </div>
           </section>
         )}
+      {showShareModal && (
+        <div className="tt-modal-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setShowShareModal(false);
+        }}>
+          <section className="tt-share-modal" role="dialog" aria-modal="true" aria-labelledby="tt-share-title">
+            <div className="tt-modal-heading">
+              <div>
+                <p className="tt-eyebrow">TOKEN TRIM · METERLINE</p>
+                <h2 id="tt-share-title" className="text-xl font-semibold text-white">Shareable Cost Audit Report</h2>
+              </div>
+              <button type="button" aria-label="Close share dialog" className="tt-modal-close" onClick={() => setShowShareModal(false)}>
+                <span>×</span>
+              </button>
+            </div>
+            <div className="tt-share-preview">
+              <div className="tt-share-preview-copy">
+                <span className="tt-kpi-label">REPORT SUMMARY</span>
+                <strong>{efficiencyGain.toFixed(1)}% savings</strong>
+                <span>${report.totalMonthlySavings.toLocaleString()}/mo estimated · {report.lines.length} workloads</span>
+              </div>
+              <div className="tt-share-preview-chart">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={spendComparisonData}>
+                    <defs>
+                      <linearGradient id="ttModalCurrent" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#fb7185" stopOpacity={0.35} />
+                        <stop offset="100%" stopColor="#fb7185" stopOpacity={0.01} />
+                      </linearGradient>
+                      <linearGradient id="ttModalOptimized" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#10b981" stopOpacity={0.35} />
+                        <stop offset="100%" stopColor="#10b981" stopOpacity={0.01} />
+                      </linearGradient>
+                    </defs>
+                    <Area type="monotone" dataKey="current" stroke="#fb7185" strokeWidth={2} fill="url(#ttModalCurrent)" />
+                    <Area type="monotone" dataKey="optimized" stroke="#10b981" strokeWidth={2} fill="url(#ttModalOptimized)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+            <button type="button" onClick={handleCopyLink} className="tt-copy-link-button">
+              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {copied ? 'Copied!' : 'Copy Link'}
+            </button>
+            <p className="text-xs text-slate-500 text-center">Email and company details are not included in this public report URL.</p>
+          </section>
+        </div>
+      )}
       </div>
+      </main>
     </div>
   );
 }
