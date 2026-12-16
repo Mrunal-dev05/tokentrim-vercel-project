@@ -1,28 +1,27 @@
 # Development Log
 
-This log is reconstructed from the commit history visible in the connected GitHub repository. It records repository-visible work only; it does not infer hours spent or undocumented local work.
+This log is reconstructed from GitHub commit metadata and repository changes. Commit timestamps shown in UTC have been converted to India Standard Time (IST). It records visible repository work only and does not infer personal hours.
 
 ## 2026-12-17 (IST) — Initial application commit
 
 - Commit: `3a9cab575a5c70e70d2a79991542c5880e90c8ab`
 - Message: `Initial TokenTrim deployment`
-- Repository change: added the React/Vite app under `tokentrim-vercel/`, including the app source, package files, Vercel configuration, and Gemini API function.
-- GitHub timestamp: 2026-12-16 18:31:10 UTC (2026-12-17 00:01:10 IST).
+- Change: added the React/Vite app under `tokentrim-vercel/`, including application source, package files, Vercel configuration, and the Gemini API function.
+- Timestamp: 2026-12-16 18:31:10 UTC / 2026-12-17 00:01:10 IST.
 
-## 2026-12-17 (IST) — Root README
+## 2026-12-17 (IST) — Root README and assignment documentation
 
-- Commit: `6f490a3b1a013cdcc009e11ec494454718b0ef98`
-- Message: `Add README for TokenTrim project`
-- Repository change: added the initial repository-root README.
-- GitHub timestamp: 2026-12-16 18:57:19 UTC (2026-12-17 00:27:19 IST).
+- Commits: `6f490a3b1a013cdcc009e11ec494454718b0ef98`, `9493a52dddac4174c299494d57050e0bba3fdf15`
+- Changes: added the root README and the 13 other assignment Markdown files. The README was then rewritten to describe the checked application and limitations.
+- Timestamp range: 00:27–00:32 IST.
 
-## 2026-12-17 (IST) — Assignment documentation
+## 2026-12-17 (IST) — Cost engine extraction, tests, and CI
 
-- Commit: `9493a52dddac4174c299494d57050e0bba3fdf15`
-- Message: `docs: add assignment documentation and implementation notes`
-- Repository change: added the 13 additional requested Markdown documents and revised the root README to reflect the actual codebase and its known limitations.
-- GitHub timestamp: 2026-12-16 19:02:14 UTC (2026-12-17 00:32:14 IST).
+- Commits: `84e7ce633c`, `55106e9d40`, `ddee74ccf7`, `7d000ca229`, `964a87f790`, `939614343f`, `71ca17653e`, `f4f5f20940`, `be614ec868`, `c1eba3cfc4`, `3b19fd70af`, `f3e2461ebc`, `4f7399ba44`
+- Changes: separated the deterministic model catalogue, cost engine, and intake normalizer into `src/lib/costEngine.js`; added 11 Node test cases; added project source-hygiene, type-check, and test scripts; added a GitHub Actions workflow; expanded GTM, unit economics, metrics, and test documentation; fixed missing imports for the workload presets.
+- Verification: the CI run for commit `4f7399ba44b08b650f263771206ec1238e4b87db` completed lint, type-check, tests, and production build successfully.
+- Timestamp range: approximately 00:41–00:42 IST.
 
-## Notes
+## Timeline qualification
 
-The visible Git history currently covers **one IST calendar date**, not five distinct calendar days. This log does not establish six days of work, hours spent, bugs found, or decisions reversed. Add any further work only from real notes or local records; do not backdate commits or invent activity.
+The visible Git history covers **one IST calendar date: 2026-12-17**. It does not prove work across five or six distinct days, nor does it establish hours spent. The assignment's multi-day Git-history criterion is not met by the visible commits. Add any earlier local work only if it is supported by genuine contemporaneous records; do not backdate or fabricate commits.
