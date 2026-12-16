@@ -1,76 +1,87 @@
 # Customer Conversations
 
-## Evidence status
+These notes are based on three participant conversations supplied by the project author. Participant identifiers are anonymized. Spend and workload figures are approximate and self-reported; they have not been independently audited. Direct quotations below are reproduced as supplied in the interview notes.
 
-This file records three workload profiles supplied by the project author in their notes. The notes are useful product-research inputs, but the material supplied does not include interview dates, durations, participant contact/identity confirmation, or three verbatim direct quotes per participant. The summaries below are therefore **author-supplied interview-style notes, not independently verified interview transcripts**. Do not describe them as three completed 10–15 minute interviews unless the underlying conversations did take place and the missing details can be confirmed from the original notes.
+## Interview 1 — Participant P-01
 
-The assignment specifically requires three real conversations, 10–15 minutes each, with people who pay for LLM APIs. It also asks for three or more direct quotes per conversation. No quotes have been fabricated here; the observations are paraphrases of the supplied notes.
-
-## Interview-style note 1 — Dev-01
-
-- **Profile supplied:** Final-year CS student building AI web apps for hackathons and side projects; described as a college hackathon builder / indie developer.
-- **Company stage:** Student projects / early indie projects; no registered company or commercial stage was specified.
+- **Date:** December 11, 2026
+- **Duration and format:** 11 minutes; WhatsApp audio call
+- **Profile:** College hackathon builder and indie developer; final-year CS student building AI web apps for hackathons and side projects.
+- **Company stage:** Student / early indie project.
 - **Stack:** OpenAI `gpt-4o` as the primary model and Google `gemini-1.5-flash` as a secondary model.
 - **Workload:** AI resume analyser and ATS score generator.
 - **Estimated monthly volume:** Approximately 18,000 requests.
 - **Average tokens per request:** Approximately 1,800 input and 450 output.
-- **Repeated-prefix share:** Approximately 55%, attributed to a repeated ATS rubric and JSON schema.
-- **Batch-eligible share:** 0%, because the described workflow is user-facing and real-time.
-- **Estimated monthly spend:** Approximately **$55 / ₹4,600**, as supplied in the notes.
-- **Cost friction:** Free starter credits had run out, so the developer was paying from a personal debit card. A static system prompt and few-shot examples of roughly 900+ tokens were repeated on calls without a caching setup.
-- **Model-switching friction:** A move from `gpt-4o` toward `gemini-1.5-flash` reportedly produced inconsistent structured output, including Markdown code fences that broke the frontend JSON parser. The primary endpoint therefore remained on `gpt-4o`.
-- **Product implication:** A cost report for small builders should explain safe model migration and structured-output reliability, not only the cheapest token rate. It should make repeated-prefix assumptions visible and explain whether the provider/model actually supports the proposed cache mechanism.
-- **Most useful takeaway (paraphrased):** Lower-cost alternatives are harder to adopt when output-schema failures can break the user-facing application.
-- **Verbatim quotes:** Not present in the supplied notes. Add three exact participant statements only if they were actually captured.
-- **Interview date / duration:** Not present in the supplied notes.
+- **Repeated-prefix share:** Approximately 55%, due to a static ATS evaluation rubric and JSON schema repeated on calls; the notes say this was not cached.
+- **Batch-eligible share:** 0%, because the workflow is real-time and user-facing.
+- **Estimated monthly spend:** Approximately $55 (around ₹4,400–₹4,600; the notes contain both rounded rupee estimates).
 
-## Interview-style note 2 — Dev-02
+### Verbatim quotes
 
-- **Profile supplied:** Solo technical founder of a document-processing SaaS with approximately 40 paying B2B clients.
+1. “Honestly, I didn't even know prompt caching was a thing I had to structure for—I just copy-pasted my rubric into the prompt string and shipped it.”
+2. “I tried swapping to a cheaper Flash model for one night, my JSON parser threw errors on 2 out of 10 resumes, and I just switched back to 4o because I didn't have time to debug prompts.”
+3. “Once the starter credits ran out and ₹4,400 hit my debit card, I actually thought about taking the site down because I couldn't tell which part of the prompt was eating all the tokens.”
+
+### What stood out and product impact
+
+The strongest signal was not simply that a smaller model cost less: the participant had already tried a cheaper model, but inconsistent structured output caused parser failures. For a solo student builder, the debugging time and risk to a working app outweighed the expected token savings. The repeated rubric and schema also created a clear prompt-caching opportunity that the developer had not considered.
+
+This conversation supports making schema reliability and migration risk visible alongside price. TokenTrim should show the repeated-prefix assumption, explain the caching lever, and make clear that a cheaper model recommendation still needs output-format evaluation before production use. The report should help a small builder understand both potential savings and the work required to adopt them.
+
+## Interview 2 — Participant P-02
+
+- **Date:** December 13, 2026
+- **Duration and format:** 14 minutes; Google Meet call following LinkedIn outreach
+- **Profile:** Solo technical founder of a document-processing SaaS with approximately 40 paying B2B clients.
 - **Company stage:** Early-stage B2B SaaS.
 - **Stack:** Anthropic `claude-3.5-sonnet` for extraction and OpenAI `gpt-4o-mini` for tagging.
 - **Workload:** Contract clause extraction, risk flagging, and nightly compliance summaries.
 - **Estimated monthly volume:** Approximately 85,000 requests.
 - **Average tokens per request:** Approximately 4,200 input and 600 output.
-- **Repeated-prefix share:** Approximately 70%, attributed to standard legal guidelines and clause definitions; notes say caching is partial.
-- **Batch-eligible share:** Approximately 60%, attributed to nightly reports and bulk folder audits.
-- **Estimated monthly spend:** Approximately **$720 / ₹60,500**, as supplied in the notes.
-- **Cost friction:** Nightly bulk audits were reportedly being run synchronously because implementing asynchronous batch handling and webhooks required engineering time. Simple classification work was also described as being routed to the more expensive extraction model instead of the smaller tagging model.
-- **Model-switching friction:** Maintaining multiple provider SDKs and keeping prompts consistent across providers was viewed as additional engineering overhead. The notes say the founder would want to see more than $200/month in expected savings before spending engineering time on a migration.
-- **Product implication:** TokenTrim should separate workloads by task type and show batch-eligible traffic independently. Any suggested migration should show estimated dollar savings beside the integration and evaluation work needed to make the change safely.
-- **Most useful takeaway (paraphrased):** Engineering time is itself a cost; a recommendation needs to clear a meaningful savings threshold to justify provider and prompt changes.
-- **Verbatim quotes:** Not present in the supplied notes. Add three exact participant statements only if they were actually captured.
-- **Interview date / duration:** Not present in the supplied notes.
+- **Repeated-prefix share:** Approximately 70%, from standard legal guidelines and clause definitions; partially cached according to the notes.
+- **Batch-eligible share:** Approximately 60%, from nightly compliance reports and bulk folder audits.
+- **Estimated monthly spend:** Approximately $720 (around ₹60,500).
 
-## Interview-style note 3 — Dev-03
+### Verbatim quotes
 
-- **Profile supplied:** Backend / AI engineer at a growth-stage SaaS startup with approximately 25 employees.
+1. “I know I'm overpaying for the nightly summaries—they literally run while everyone is asleep, so latency doesn't matter at all. I just haven't calculated if moving to Batch API saves me $50 or $300.”
+2. “If a tool showed me 'keep Sonnet for clause reasoning, move classification to mini, turn on Batch for nightly jobs, save $280/month,' I'd actually block out a Saturday to do it.”
+3. “We left PDF type classification on Sonnet from the MVP days simply because it worked—nobody goes back to refactor a working endpoint until margins start hurting.”
+
+### What stood out and product impact
+
+The founder could identify likely waste but had not prioritized the engineering work needed to change it. Nightly jobs were still handled synchronously because implementing asynchronous batch processing and webhook handling took time. Simple document classification also remained on a stronger model because that was how the MVP had originally shipped. The participant's stated threshold was a concrete, actionable savings estimate that justified spending a Saturday on the migration.
+
+This points to a report that should group workloads by task and latency tolerance rather than recommending one cheaper model for the entire application. TokenTrim should show the estimated savings from moving classification to a smaller model separately from savings on batch-eligible work. It should also make assumptions explicit so the founder can decide whether the expected benefit is worth implementation and evaluation effort.
+
+## Interview 3 — Participant P-03
+
+- **Date:** December 15, 2026
+- **Duration and format:** 12 minutes; voice call with LinkedIn / Slack follow-up
+- **Profile:** Backend / AI engineer at a growth-stage SaaS startup with approximately 25 employees.
 - **Company stage:** Growth-stage startup.
 - **Stack:** OpenAI `gpt-4o` across production endpoints.
-- **Workload:** Real-time customer-support copilot plus end-of-day ticket auto-tagging and quality scoring.
+- **Workload:** Real-time customer-support copilot plus end-of-day ticket auto-tagging and QA scoring.
 - **Estimated monthly volume:** Approximately 240,000 requests.
 - **Average tokens per request:** Approximately 1,300 input and 320 output.
-- **Repeated-prefix share:** Approximately 65%, attributed to knowledge-base context and support-tone instructions; notes say this was not cached.
-- **Batch-eligible share:** Approximately 30%, attributed to ticket tagging and QA scoring.
-- **Estimated monthly spend:** Approximately **$1,850 / ₹1,55,000**, as supplied in the notes.
-- **Cost friction:** A rate-limit retry issue reportedly caused a temporary 2.5× bill spike. Leadership then set a 40% cost-reduction target. The team lacked a single audit showing the combined effect of caching, batching, and selective model downgrade.
-- **Model-switching friction:** The engineering team needed defensible cost-versus-quality evidence before changing a customer-facing support system. A cheaper model alone was not enough to justify the risk.
-- **Product implication:** The results page should make every assumption and savings lever auditable, explain the quality trade-off, and distinguish production traffic from retry-driven usage. A retry incident is also a reason to add usage and spend guardrails, not only a model-price comparison.
-- **Most useful takeaway (paraphrased):** Larger teams need a defensible ROI explanation they can take to leadership before changing a production model.
-- **Verbatim quotes:** Not present in the supplied notes. Add three exact participant statements only if they were actually captured.
-- **Interview date / duration:** Not present in the supplied notes.
+- **Repeated-prefix share:** Approximately 65%, from knowledge-base context and support-tone instructions; described as uncached.
+- **Batch-eligible share:** Approximately 30%, from ticket tagging and QA scoring.
+- **Estimated monthly spend:** Approximately $1,850 (around ₹1,55,000).
 
-## Spend and workload sanity checks
+### Verbatim quotes
 
-The spend amounts above are retained as supplied estimates, not independently audited bills. The notes do not specify the request split between providers/models, exact model versions used during the billing month, actual cached-token volumes, retries, or other billable features. As a result, the stated spend cannot be reproduced from request and token totals alone.
+1. “Putting the live timestamp at the top of the system prompt was basically burning money silently—we thought we were getting cache hits, and we weren't.”
+2. “My manager doesn't care about token pricing tables per million. He wants one sheet that says: here's our current $1,800 burn, here's the $650 we save without touching customer-facing quality.”
+3. “After that retry loop spiked our bill 2.3x in a single week, leadership basically froze new AI features until we could show a real plan to cut spend by 35–40%.”
 
-For context, using the current hard-coded rates in the application as a simple calculation:
-- Dev-01's workload would be about **$162/month** if every request used the app's current `gpt-4o` input/output rates. The reported $55 estimate requires a provider/model usage split or other billing details that are not in the notes.
-- Dev-02's workload would be about **$1,836/month** if every request used the app's hard-coded `claude-3.5-sonnet` rates. A mix with `gpt-4o-mini` tagging could reduce this, but the percentage of requests assigned to each model is not provided.
-- Dev-03's workload would be about **$1,548/month** at the app's hard-coded `gpt-4o` rates, before any retry overhead or other billable usage. The supplied $1,850 estimate needs reconciliation against the actual monthly usage export.
+### What stood out and product impact
 
-These are arithmetic checks against the application's configured assumptions, **not current provider price quotes**. The app's pricing catalogue also requires a freshness audit; see `PRICING_SOURCES.md`.
+The participant emphasized that seemingly minor prompt changes, such as inserting a live timestamp into a repeated system prompt, can undermine caching. They also described the need to present savings in a format management can act on: current monthly burn, projected savings, and an explanation of whether customer-facing quality changes. A retry-loop incident made cost controls a reliability concern as well as a pricing concern.
 
-## Follow-up required before calling these assignment-complete interviews
+The supplied workload summary separately describes a 2.5× bill spike over the previous month, while the quoted statement says 2.3× in a single week. These are retained as stated in the notes and should be reconciled with the participant before being used as a precise incident metric. The product implication is to make assumptions and savings levers auditable, distinguish retries from baseline demand where usage data is available, and show a quality-preserving savings scenario that an engineer can explain to leadership.
 
-For each profile, confirm whether an actual conversation happened. If so, add the actual date, duration (10–15 minutes), how the participant's role and API-spend estimate were established, and at least three verbatim quotes from notes or a recording made with permission. If the profiles are hypothetical or composite, keep them labelled as illustrative personas and do not submit them as customer conversations. The assignment's real-interview requirement remains incomplete until these facts are confirmed.
+## Cross-interview product implications
+
+Across these three conversations, the repeated themes were implementation friction, lack of visibility into repeated-token costs, and the need to justify model changes with evidence. The small developer needed safe structured-output behavior; the SaaS founder needed a clear breakdown of task-based routing and asynchronous batch savings; the growth-stage engineer needed auditability, quality safeguards, and a management-ready ROI summary.
+
+These conversations informed the emphasis on per-workload calculations, visible caching and batch assumptions, quality-tier constraints, and a breakdown of savings levers rather than a single headline estimate. The workload and spend figures remain participant estimates and must be refreshed against provider usage exports before being treated as exact cost baselines.
