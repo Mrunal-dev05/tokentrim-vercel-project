@@ -355,7 +355,7 @@ export const MODELS = [
 const SMALLEST_ROUTER_MODEL = MODELS.find((m) => m.id === 'google-gemini-2.0-flash-lite');
 
 // Presets for one-click testing
-const HIGH_SPEND_PRESET = [
+export const HIGH_SPEND_PRESET = [
   {
     id: 'preset-high-1',
     label: 'Customer Support Copilot',
@@ -397,7 +397,7 @@ const HIGH_SPEND_PRESET = [
   }
 ];
 
-const LEAN_STACK_PRESET = [
+export const LEAN_STACK_PRESET = [
   {
     id: 'preset-lean-1',
     label: 'Webhook Intent Classifier',
