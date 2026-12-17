@@ -14,352 +14,235 @@ export const QUALITY_OPTIONS = [
   'cheapest that works'
 ];
 
+// Task ranks are product heuristics, not cross-provider benchmark equivalence claims.
+const taskRanks = (rank, overrides = {}) =>
+  Object.fromEntries(TASK_TYPES.map((task) => [task, overrides[task] ?? rank]));
+
+const createModel = ({ rank, taskRankOverrides = {}, ...model }) => ({
+  ...model,
+  taskRanks: taskRanks(rank, taskRankOverrides)
+});
+
 export const MODELS = [
-  // OpenAI
-  {
-    id: 'openai-gpt-4o',
+  // OpenAI — official standard token rates (USD per 1M tokens).
+  createModel({
+    id: 'openai-gpt-6.3-astra',
     provider: 'OpenAI',
-    name: 'GPT-4o',
+    name: 'GPT-6.3 Astra',
     tier: 'flagship',
-    inputPer1M: 2.50,
-    outputPer1M: 10.00,
-    cacheReadPer1M: 1.25,
+    inputPer1M: 8.00,
+    outputPer1M: 40.00,
+    cacheReadPer1M: 0.40,
     batchDiscount: 0.50,
-    taskRanks: {
-      chat: 3,
-      'classification/extraction': 3,
-      summarisation: 3,
-      'code generation': 3,
-      'RAG/Q&A': 3,
-      'agentic/multi-step': 3
-    }
-  },
-  {
-    id: 'openai-gpt-4o-mini',
+    rank: 3
+  }),
+  createModel({
+    id: 'openai-gpt-6.2-sol',
     provider: 'OpenAI',
-    name: 'GPT-4o mini',
+    name: 'GPT-6.2 Sol',
     tier: 'mid-tier',
-    inputPer1M: 0.15,
-    outputPer1M: 0.60,
-    cacheReadPer1M: 0.075,
+    inputPer1M: 2.00,
+    outputPer1M: 10.00,
+    cacheReadPer1M: 0.10,
     batchDiscount: 0.50,
-    taskRanks: {
-      chat: 2,
-      'classification/extraction': 2,
-      summarisation: 2,
-      'code generation': 2,
-      'RAG/Q&A': 2,
-      'agentic/multi-step': 2
-    }
-  },
-  {
-    id: 'openai-gpt-4.1-nano',
+    rank: 2
+  }),
+  createModel({
+    id: 'openai-gpt-6-luna',
     provider: 'OpenAI',
-    name: 'GPT-4.1 nano',
+    name: 'GPT-6 Luna',
     tier: 'smallest',
     inputPer1M: 0.10,
-    outputPer1M: 0.40,
-    cacheReadPer1M: 0.025,
+    outputPer1M: 0.50,
+    cacheReadPer1M: 0.01,
     batchDiscount: 0.50,
-    taskRanks: {
-      chat: 1,
+    rank: 1,
+    taskRankOverrides: {
       'classification/extraction': 2,
-      summarisation: 1,
-      'code generation': 1,
-      'RAG/Q&A': 1,
       'agentic/multi-step': 1
     }
-  },
+  }),
 
-  // Anthropic
-  {
-    id: 'anthropic-claude-sonnet-4',
+  // Anthropic — first-party Claude API list rates.
+  createModel({
+    id: 'anthropic-claude-fable-5-2',
     provider: 'Anthropic',
-    name: 'Claude Sonnet 4',
+    name: 'Claude Fable 5.2',
     tier: 'flagship',
-    inputPer1M: 3.00,
-    outputPer1M: 15.00,
-    cacheReadPer1M: 0.30,
+    inputPer1M: 8.00,
+    outputPer1M: 40.00,
+    cacheReadPer1M: 0.20,
     batchDiscount: 0.50,
-    taskRanks: {
-      chat: 3,
-      'classification/extraction': 3,
-      summarisation: 3,
-      'code generation': 3,
-      'RAG/Q&A': 3,
-      'agentic/multi-step': 3
-    }
-  },
-  {
-    id: 'anthropic-claude-haiku-3.5',
+    rank: 3
+  }),
+  createModel({
+    id: 'anthropic-claude-sonnet-5-5',
     provider: 'Anthropic',
-    name: 'Claude 3.5 Haiku',
+    name: 'Claude Sonnet 5.5',
     tier: 'mid-tier',
-    inputPer1M: 0.80,
-    outputPer1M: 4.00,
-    cacheReadPer1M: 0.08,
-    batchDiscount: 0.50,
-    taskRanks: {
-      chat: 2,
-      'classification/extraction': 2,
-      summarisation: 2,
-      'code generation': 2,
-      'RAG/Q&A': 2,
-      'agentic/multi-step': 2
-    }
-  },
-  {
-    id: 'anthropic-claude-haiku-3',
-    provider: 'Anthropic',
-    name: 'Claude 3 Haiku',
-    tier: 'smallest',
-    inputPer1M: 0.25,
-    outputPer1M: 1.25,
-    cacheReadPer1M: 0.03,
-    batchDiscount: 0.50,
-    taskRanks: {
-      chat: 1,
-      'classification/extraction': 2,
-      summarisation: 1,
-      'code generation': 1,
-      'RAG/Q&A': 1,
-      'agentic/multi-step': 1
-    }
-  },
-
-  // Google
-  {
-    id: 'google-gemini-2.5-pro',
-    provider: 'Google',
-    name: 'Gemini 2.5 Pro',
-    tier: 'flagship',
-    inputPer1M: 1.25,
+    inputPer1M: 2.00,
     outputPer1M: 10.00,
-    cacheReadPer1M: 0.31,
+    cacheReadPer1M: 0.10,
     batchDiscount: 0.50,
-    taskRanks: {
-      chat: 3,
-      'classification/extraction': 3,
-      summarisation: 3,
-      'code generation': 3,
-      'RAG/Q&A': 3,
-      'agentic/multi-step': 3
-    }
-  },
-  {
-    id: 'google-gemini-2.5-flash',
-    provider: 'Google',
-    name: 'Gemini 2.5 Flash',
-    tier: 'mid-tier',
-    inputPer1M: 0.15,
-    outputPer1M: 0.60,
-    cacheReadPer1M: 0.0375,
-    batchDiscount: 0.50,
-    taskRanks: {
-      chat: 2,
-      'classification/extraction': 2,
-      summarisation: 2,
-      'code generation': 2,
-      'RAG/Q&A': 2,
-      'agentic/multi-step': 2
-    }
-  },
-  {
-    id: 'google-gemini-2.0-flash-lite',
-    provider: 'Google',
-    name: 'Gemini 2.0 Flash-Lite',
+    rank: 2
+  }),
+  createModel({
+    id: 'anthropic-claude-haiku-5-5',
+    provider: 'Anthropic',
+    name: 'Claude Haiku 5.5',
     tier: 'smallest',
-    inputPer1M: 0.075,
-    outputPer1M: 0.30,
-    cacheReadPer1M: 0.01875,
+    inputPer1M: 0.10,
+    outputPer1M: 0.50,
+    cacheReadPer1M: 0.01,
     batchDiscount: 0.50,
-    taskRanks: {
-      chat: 1,
-      'classification/extraction': 2,
-      summarisation: 2,
-      'code generation': 1,
-      'RAG/Q&A': 1,
-      'agentic/multi-step': 1
-    }
-  },
+    rank: 1,
+    pricingNote: 'Rates shown assume prompts up to 100K tokens; longer prompts are billed at higher rates.'
+  }),
 
-  // Mistral
-  {
-    id: 'mistral-large',
-    provider: 'Mistral',
-    name: 'Mistral Large',
+  // Google Gemini — Standard text rates; cache storage charges are not included in cache savings.
+  createModel({
+    id: 'google-gemini-3.1-pro-preview',
+    provider: 'Google',
+    name: 'Gemini 3.1 Pro Preview',
     tier: 'flagship',
     inputPer1M: 2.00,
-    outputPer1M: 6.00,
-    cacheReadPer1M: null,
+    outputPer1M: 12.00,
+    cacheReadPer1M: 0.20,
     batchDiscount: 0.50,
-    taskRanks: {
-      chat: 3,
-      'classification/extraction': 3,
-      summarisation: 3,
-      'code generation': 3,
-      'RAG/Q&A': 3,
-      'agentic/multi-step': 3
-    }
-  },
-  {
-    id: 'mistral-small-3.1',
-    provider: 'Mistral',
-    name: 'Mistral Small 3.1',
+    rank: 3,
+    pricingNote: 'Rates shown assume prompts up to 200K tokens; longer prompts use higher rates.'
+  }),
+  createModel({
+    id: 'google-gemini-3.6-flash',
+    provider: 'Google',
+    name: 'Gemini 3.6 Flash',
     tier: 'mid-tier',
-    inputPer1M: 0.10,
-    outputPer1M: 0.30,
-    cacheReadPer1M: null,
+    inputPer1M: 1.50,
+    outputPer1M: 7.50,
+    cacheReadPer1M: 0.15,
     batchDiscount: 0.50,
-    taskRanks: {
-      chat: 2,
-      'classification/extraction': 2,
-      summarisation: 2,
-      'code generation': 2,
-      'RAG/Q&A': 2,
-      'agentic/multi-step': 1
-    }
-  },
-  {
-    id: 'mistral-ministral-3b',
-    provider: 'Mistral',
-    name: 'Ministral 3B',
+    rank: 2
+  }),
+  createModel({
+    id: 'google-gemini-3.1-flash-lite',
+    provider: 'Google',
+    name: 'Gemini 3.1 Flash-Lite',
     tier: 'smallest',
-    inputPer1M: 0.04,
-    outputPer1M: 0.04,
-    cacheReadPer1M: null,
+    inputPer1M: 0.25,
+    outputPer1M: 1.50,
+    cacheReadPer1M: 0.025,
     batchDiscount: 0.50,
-    taskRanks: {
-      chat: 1,
-      'classification/extraction': 1,
-      summarisation: 1,
-      'code generation': 1,
-      'RAG/Q&A': 1,
-      'agentic/multi-step': 1
-    }
-  },
+    rank: 1
+  }),
 
-  // DeepSeek
-  {
-    id: 'deepseek-r1',
-    provider: 'DeepSeek',
-    name: 'DeepSeek-R1',
+  // Mistral — current GA model aliases and documented cached-input prices.
+  createModel({
+    id: 'mistral-large-4-0',
+    provider: 'Mistral',
+    name: 'Mistral Large 4',
     tier: 'flagship',
-    inputPer1M: 0.55,
-    outputPer1M: 2.19,
-    cacheReadPer1M: 0.14,
-    batchDiscount: 0.50,
-    taskRanks: {
-      chat: 3,
-      'classification/extraction': 3,
-      summarisation: 3,
-      'code generation': 3,
-      'RAG/Q&A': 3,
-      'agentic/multi-step': 3
-    }
-  },
-  {
-    id: 'deepseek-v3',
-    provider: 'DeepSeek',
-    name: 'DeepSeek-V3',
-    tier: 'mid-tier',
-    inputPer1M: 0.27,
-    outputPer1M: 1.10,
+    inputPer1M: 0.70,
+    outputPer1M: 2.10,
     cacheReadPer1M: 0.07,
     batchDiscount: 0.50,
-    taskRanks: {
-      chat: 2,
-      'classification/extraction': 3,
-      summarisation: 2,
-      'code generation': 3,
-      'RAG/Q&A': 2,
-      'agentic/multi-step': 2
-    }
-  },
-  {
-    id: 'deepseek-v3-offpeak',
-    provider: 'DeepSeek',
-    name: 'DeepSeek-V3 Off-Peak',
-    tier: 'smallest',
-    inputPer1M: 0.135,
-    outputPer1M: 0.55,
-    cacheReadPer1M: 0.035,
-    batchDiscount: 0.0,
-    taskRanks: {
-      chat: 2,
-      'classification/extraction': 2,
-      summarisation: 2,
-      'code generation': 2,
-      'RAG/Q&A': 2,
-      'agentic/multi-step': 1
-    }
-  },
-
-  // Groq (Llama)
-  {
-    id: 'groq-llama-3.3-70b',
-    provider: 'Groq (Llama)',
-    name: 'Llama 3.3 70B',
-    tier: 'flagship',
-    inputPer1M: 0.59,
-    outputPer1M: 0.79,
-    cacheReadPer1M: null,
-    batchDiscount: 0.25,
-    taskRanks: {
-      chat: 2,
-      'classification/extraction': 3,
-      summarisation: 2,
-      'code generation': 2,
-      'RAG/Q&A': 2,
-      'agentic/multi-step': 2
-    }
-  },
-  {
-    id: 'groq-llama-4-scout',
-    provider: 'Groq (Llama)',
-    name: 'Llama 4 Scout 17B',
+    rank: 3
+  }),
+  createModel({
+    id: 'mistral-small-4-0-26-03',
+    provider: 'Mistral',
+    name: 'Mistral Small 4',
     tier: 'mid-tier',
-    inputPer1M: 0.11,
-    outputPer1M: 0.34,
-    cacheReadPer1M: null,
-    batchDiscount: 0.25,
-    taskRanks: {
-      chat: 2,
-      'classification/extraction': 2,
-      summarisation: 2,
-      'code generation': 2,
-      'RAG/Q&A': 2,
-      'agentic/multi-step': 1
-    }
-  },
-  {
-    id: 'groq-llama-3.1-8b',
-    provider: 'Groq (Llama)',
-    name: 'Llama 3.1 8B Instant',
+    inputPer1M: 0.15,
+    outputPer1M: 0.60,
+    cacheReadPer1M: 0.015,
+    batchDiscount: 0.50,
+    rank: 2
+  }),
+  createModel({
+    id: 'ministral-3b-2512',
+    provider: 'Mistral',
+    name: 'Ministral 3 3B',
     tier: 'smallest',
-    inputPer1M: 0.05,
-    outputPer1M: 0.08,
+    inputPer1M: 0.10,
+    outputPer1M: 0.10,
+    cacheReadPer1M: 0.01,
+    batchDiscount: 0.50,
+    rank: 1
+  }),
+
+  // DeepSeek currently lists two API models; no third model is invented.
+  // Peak-hour prices are used for a conservative estimate. Off-peak rates are half.
+  createModel({
+    id: 'deepseek-v4-pro',
+    provider: 'DeepSeek',
+    name: 'DeepSeek V4 Pro',
+    tier: 'flagship',
+    inputPer1M: 1.32,
+    outputPer1M: 3.96,
+    cacheReadPer1M: 0.044,
+    batchDiscount: 0,
+    rank: 3,
+    pricingNote: 'Peak-hour rates; off-peak input/output/cache-hit rates are 50% lower.'
+  }),
+  createModel({
+    id: 'deepseek-flash',
+    provider: 'DeepSeek',
+    name: 'DeepSeek Flash (V4.1)',
+    tier: 'mid-tier',
+    inputPer1M: 0.30,
+    outputPer1M: 1.20,
+    cacheReadPer1M: 0.006,
+    batchDiscount: 0,
+    rank: 2,
+    pricingNote: 'Peak-hour rates; off-peak input/output/cache-hit rates are 50% lower.'
+  }),
+
+  // Groq-hosted open-weight models. Qwen is preview-only, not production GA.
+  createModel({
+    id: 'groq-openai-gpt-oss-120b',
+    provider: 'Groq (open-weight)',
+    name: 'GPT-OSS 120B on Groq',
+    tier: 'flagship',
+    inputPer1M: 0.33,
+    outputPer1M: 0.71,
+    cacheReadPer1M: 0.17,
+    batchDiscount: 0,
+    rank: 3
+  }),
+  createModel({
+    id: 'groq-openai-gpt-oss-20b',
+    provider: 'Groq (open-weight)',
+    name: 'GPT-OSS 20B on Groq',
+    tier: 'mid-tier',
+    inputPer1M: 0.17,
+    outputPer1M: 0.36,
+    cacheReadPer1M: 0.09,
+    batchDiscount: 0,
+    rank: 2
+  }),
+  createModel({
+    id: 'groq-qwen-qwen3.8-27b',
+    provider: 'Groq (open-weight)',
+    name: 'Qwen 3.8 27B on Groq (Preview)',
+    tier: 'smallest',
+    inputPer1M: 0.80,
+    outputPer1M: 4.00,
     cacheReadPer1M: null,
-    batchDiscount: 0.25,
-    taskRanks: {
-      chat: 1,
-      'classification/extraction': 2,
-      summarisation: 1,
-      'code generation': 1,
-      'RAG/Q&A': 1,
-      'agentic/multi-step': 1
-    }
-  }
+    batchDiscount: 0,
+    rank: 1,
+    availability: 'preview',
+    pricingNote: 'Preview model: evaluation use only; do not rely on production availability.'
+  })
 ];
 
-const SMALLEST_ROUTER_MODEL = MODELS.find((m) => m.id === 'google-gemini-2.0-flash-lite');
+const SMALLEST_ROUTER_MODEL = MODELS.find((m) => m.id === 'google-gemini-3.1-flash-lite');
 
 // Presets for one-click testing
 export const HIGH_SPEND_PRESET = [
   {
     id: 'preset-high-1',
     label: 'Customer Support Copilot',
-    modelId: 'openai-gpt-4o',
+    modelId: 'openai-gpt-6.2-sol',
     monthlyRequests: 250000,
     avgInputTokens: 2200,
     avgOutputTokens: 450,
@@ -372,7 +255,7 @@ export const HIGH_SPEND_PRESET = [
   {
     id: 'preset-high-2',
     label: 'Nightly Call Transcript Summarizer',
-    modelId: 'anthropic-claude-sonnet-4',
+    modelId: 'anthropic-claude-sonnet-5-5',
     monthlyRequests: 60000,
     avgInputTokens: 4000,
     avgOutputTokens: 600,
@@ -401,7 +284,7 @@ export const LEAN_STACK_PRESET = [
   {
     id: 'preset-lean-1',
     label: 'Webhook Intent Classifier',
-    modelId: 'groq-llama-3.1-8b',
+    modelId: 'groq-openai-gpt-oss-20b',
     monthlyRequests: 80000,
     avgInputTokens: 350,
     avgOutputTokens: 40,
@@ -414,7 +297,7 @@ export const LEAN_STACK_PRESET = [
   {
     id: 'preset-lean-2',
     label: 'Internal Doc QA',
-    modelId: 'google-gemini-2.0-flash-lite',
+    modelId: 'google-gemini-3.1-flash-lite',
     monthlyRequests: 25000,
     avgInputTokens: 1200,
     avgOutputTokens: 200,
@@ -617,7 +500,7 @@ export function validateExtractedPayload(data) {
         ? raw.label.trim().slice(0, 80)
         : `Workload #${i + 1}`;
 
-    const modelId = knownModelIds.has(raw.modelId) ? raw.modelId : 'openai-gpt-4o';
+    const modelId = knownModelIds.has(raw.modelId) ? raw.modelId : MODELS[0].id;
     const monthlyRequests = Math.max(1, Math.min(1_000_000_000, Math.round(Number(raw.monthlyRequests) || 50000)));
     const avgInputTokens = Math.max(1, Math.min(2_000_000, Math.round(Number(raw.avgInputTokens) || 1000)));
     const avgOutputTokens = Math.max(1, Math.min(500_000, Math.round(Number(raw.avgOutputTokens) || 250)));
