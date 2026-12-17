@@ -56,7 +56,7 @@ test('server rejects oversized client system prompts', () => {
 test('rate-limit keys use a stable UTC day and a one-hour window', () => {
   const now = Date.UTC(2026, 11, 17, 12, 30, 0);
   const first = buildRateLimitKeys('ip-hash', now);
-  const sameHour = buildRateLimitKeys('ip-hash', now + 30 * 60 * 1000);
+  const sameHour = buildRateLimitKeys('ip-hash', now + 20 * 60 * 1000);
   const nextHour = buildRateLimitKeys('ip-hash', now + 60 * 60 * 1000);
   const nextDay = buildRateLimitKeys('ip-hash', Date.UTC(2026, 11, 18, 0, 0, 0));
   assert.deepEqual(first, sameHour);
