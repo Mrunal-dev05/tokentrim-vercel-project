@@ -2,7 +2,7 @@
 
 TokenTrim is a React and TypeScript web app for estimating LLM API spend across a workload and comparing cost-reduction options. It currently contains a deterministic cost calculator, a Gemini-powered plain-English workload parser, and a shareable report view; it is a prototype, not a billing integration or a production lead-management system.
 
-> **Implementation status checked:** 2026-12-17. The public Vercel URL is reachable without authentication. The screenshots below are representative UI previews using sample workloads; figures shown are illustrative, not customer billing records. The live app's share flow currently uses a URL hash and does not yet persist reports or export a PDF.
+> **Implementation status checked:** 2026-12-17. The public Vercel deployment is reachable without authentication. The screenshots below were captured from the deployed website in a real browser on 2026-12-17. The selected High-Spend preset is sample data; all displayed savings are estimates from a static model catalogue, not audited customer billing or verified savings. The share flow currently uses a URL hash and does not persist reports or export a PDF.
 
 ## What the app currently does
 
@@ -18,7 +18,7 @@ The pricing and model catalogue are static source-code data. They need a freshne
 
 ## Screenshots and demo
 
-These representative UI previews use sample workload values to show the key parts of the TokenTrim experience. Dollar amounts and savings percentages are illustrative and should not be treated as customer billing data.
+These are real browser screenshots of the deployed TokenTrim website, captured on 2026-12-17. The workload/results views use the built-in High-Spend sample preset. Dollar amounts and savings percentages are illustrative because the model catalogue still requires a complete current-pricing and availability refresh.
 
 ### Workload input
 
@@ -28,17 +28,17 @@ These representative UI previews use sample workload values to show the key part
 
 ![TokenTrim deterministic savings dashboard](docs/screenshots/results-dashboard.webp)
 
-### Shareable cost audit report
+### Shareable report modal
 
-![TokenTrim shareable cost audit report preview](docs/screenshots/shareable-report.webp)
+![TokenTrim shareable report modal captured from production](docs/screenshots/shareable-report.webp)
 
-> **Current implementation note:** The live share flow generates a URL-hash based report modal. The shareable report image is a representative report-layout preview; a persisted report route and PDF export are not currently implemented.
+> **Current implementation note:** This screenshot shows the actual share modal in the deployed app. The URL contains a reduced workload payload in its hash; there is no database-backed report record, server-generated Open Graph image, or PDF export.
 
 ### Demo video
 
 [Watch the TokenTrim demo video on Google Drive](https://drive.google.com/file/d/1Hz7KJSkUU0uzui21rr3lXTNJ3CxeIPJL/view?usp=drive_link)
 
-For reviewer access, set the Google Drive file's General access to **Anyone with the link — Viewer**. The link currently asks an unauthenticated viewer to sign in.
+For reviewer access, set the Google Drive file's General access to **Anyone with the link — Viewer**. The Drive link was not independently verified as anonymously accessible at the time of this update.
 
 ## Tech stack
 
