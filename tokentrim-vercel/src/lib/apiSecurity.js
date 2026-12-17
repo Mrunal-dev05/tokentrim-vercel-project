@@ -4,10 +4,11 @@ export const MAX_SCHEMA_CHARS = 7000;
 export const MAX_BODY_BYTES = 24_000;
 export const MAX_OUTPUT_TOKENS = 900;
 
-// Conservative reservation: 500 calls/day × $0.01 maximum reserved cost per call = $5/day.
-// Re-check this against the provider's current rates whenever the model or limits change.
-export const MAX_DAILY_REQUESTS = 500;
-export const RESERVED_USD_PER_REQUEST = 0.01;
+// Conservative reservation: 250 calls/day × $0.02 reserved per call = $5/day.
+// The fixed reserve allows a safety margin over the bounded prompt/output size at the
+// documented Gemini 3 Flash Preview standard rates. Re-check prices whenever these change.
+export const MAX_DAILY_REQUESTS = 250;
+export const RESERVED_USD_PER_REQUEST = 0.02;
 export const MAX_REQUESTS_PER_IP_PER_HOUR = 15;
 
 export function buildSafeGeminiPayload(body) {
