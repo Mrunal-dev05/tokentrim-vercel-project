@@ -723,7 +723,7 @@ export default function App() {
                 </h2>
               </div>
               <span className="text-xs text-slate-500 hidden sm:inline">
-                Powered by Gemini • Structured JSON extraction
+                Gemini JSON intake • Server credentials required
               </span>
             </div>
 
