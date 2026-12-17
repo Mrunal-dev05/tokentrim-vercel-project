@@ -104,7 +104,7 @@ The currently deployed project is connected to this public repository. Configure
 
 ## Tests and CI
 
-Run checks from the application directory:
+Run checks from the application directory. The current suite contains 18 automated tests across the deterministic cost engine, intake validation, request bounds, rate-limit keys, and daily reservation arithmetic:
 
 ```bash
 npm run lint
