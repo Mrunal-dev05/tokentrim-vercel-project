@@ -8,8 +8,8 @@ TokenTrim is a React and TypeScript web app for estimating LLM API spend across 
 
 - Provides 18 hard-coded model entries grouped across OpenAI, Anthropic, Google, Mistral, DeepSeek, and Groq-hosted Llama.
 - Lets a user enter multiple workloads manually or describe them in plain English.
-- Sends plain-English extraction requests through the Vercel function at `/api/gemini`; the API key is read from the server-side `GEMINI_API_KEY` environment variable.
-- Validates and normalizes the parsed workload fields in the browser before showing them for review.
+- Sends plain-English extraction requests through the Vercel function at `/api/gemini`; the server reads `GEMINI_API_KEY` and requires the Upstash Redis environment variables for persistent request limits.
+- Validates request shape and bounds on the server, restricts the Gemini response size, then validates and normalizes parsed workload fields in the browser before showing them for review.
 - Calculates estimated monthly costs and sequential savings from model selection, prompt caching, batch eligibility, routing, and an assumed Meterline committed-capacity discount.
 - Persists editable workloads in browser `localStorage`.
 - Creates a public report URL by putting a reduced workload payload in the URL hash. The email, company name, role, and spend band are not put in that payload.
@@ -63,7 +63,7 @@ npm install
 npm run dev
 ```
 
-Vite prints the local development URL in the terminal. The Vite development server serves the frontend; it does not itself run the Vercel function in `api/gemini.js`. To exercise that function locally, use a Vercel development environment and configure `GEMINI_API_KEY` there.
+Vite prints the local development URL in the terminal. The Vite development server serves the frontend; it does not itself run the Vercel function in `api/gemini.js`. To exercise the AI route locally, use `vercel dev` and configure all three server-only environment variables listed below. Without them, manual workload entry and deterministic calculations still work.
 
 ### Build
 
@@ -76,13 +76,15 @@ The build script runs `tsc -b` followed by `vite build`.
 
 ## Environment variables
 
-Configure this variable in the Vercel project settings for the `tokentrim-vercel` root directory:
+Configure these server-only variables in the Vercel project settings for the `tokentrim-vercel` root directory:
 
 ```env
 GEMINI_API_KEY=your_private_gemini_api_key
+UPSTASH_REDIS_REST_URL=https://your-upstash-redis-rest-endpoint
+UPSTASH_REDIS_REST_TOKEN=your_private_upstash_rest_token
 ```
 
-Do not add a real key to the repository or to a browser-exposed `VITE_*` variable. The serverless function reads `process.env.GEMINI_API_KEY`.
+The Redis database is required for persistent per-IP and daily request counters. The serverless route fails closed with HTTP 503 if either Gemini or Redis is not configured. The current connected Vercel project was checked on 2026-12-17 and had no environment variables configured, so AI intake is not live until you add these values. Manual entry and deterministic calculation remain available. Never commit secrets or expose them through a browser `VITE_*` variable.
 
 ## Deployment
 
@@ -90,13 +92,15 @@ The repository's application directory is `tokentrim-vercel/`. When importing th
 
 **Live deployment URL:** https://tokentrim-vercel-project.vercel.app
 
+The currently deployed project is connected to this public repository. Configure the three environment variables above before describing Gemini intake as operational.
+
 ## Decisions and trade-offs
 
 1. **React + TypeScript + Vite:** this keeps the UI component-based and provides a fast local development/build loop. The trade-off is that server-side functionality is limited to a Vercel function rather than a full application server.
 2. **Deterministic cost calculations:** the LLM is used only to turn a natural-language description into structured workload input. Cost arithmetic and optimization are regular application code, which makes the calculation path inspectable. The trade-off is that the current hand-maintained model ranks and rates require regular human updates.
 3. **Browser localStorage:** this preserves workload form state without requiring an account or database. The trade-off is that data is tied to one browser and is not synchronized across devices.
 4. **URL-hash sharing:** this avoids a database for the current prototype and excludes contact fields from the encoded payload. The trade-off is that workload details are visible to anyone who receives the URL, the URL can become long, and there is no server-side report record.
-5. **Gemini behind a serverless proxy:** the provider key is kept out of the client bundle. The trade-off is that the current proxy does not yet enforce a persistent daily spend cap, request rate limit, or input-size limit; the UI's displayed cap is not a server-side security control.
+5. **Gemini behind a guarded serverless proxy:** the provider key stays server-side; requests are size/schema checked, output is capped at 900 tokens, per-IP traffic is limited to 15 requests/hour, and a shared daily counter reserves $0.02 per accepted request up to 250 requests/day. The trade-off is that this is a conservative request-reservation ceiling, not a provider-usage billing ledger; pricing and limits must be rechecked when the model or prompt bounds change. The guard requires Upstash Redis and fails closed when that service is unavailable.
 
 ## Tests and CI
 
@@ -114,8 +118,8 @@ GitHub Actions runs these checks for pushes and pull requests targeting `main`. 
 ## Known limitations
 
 - The model catalogue and prices are static and several entries are stale or deprecated according to current provider documentation.
-- The frontend's `$5/day` AI cap and per-session request counter are React state. They reset with the page and are not enforced by the serverless function.
-- The Gemini proxy forwards the request body and has no persistent usage ledger, IP-based rate limit, or hard server-side budget guard.
+- The server guard is implemented, but the connected Vercel project currently has no `GEMINI_API_KEY`, `UPSTASH_REDIS_REST_URL`, or `UPSTASH_REDIS_REST_TOKEN` configured. AI requests therefore fail closed until these are added.
+- The guard uses a fixed $0.02 reservation per successful request, with 250 daily requests and 15 requests/hour/IP. It is not an exact token-usage ledger or a guarantee against upstream pricing changes; the model, prices, and request limits must be reviewed together.
 - No database is connected. Lead details are not saved, transactional email is not sent, and price-drop alerts are not subscribed.
 - The public report is encoded in the URL hash. It is not a database-backed report with a server-generated Open Graph image. The visible social-card area is a preview in the app.
 - Automated cost-engine and intake-validation tests run with Node's built-in test runner; GitHub Actions runs lint, type-check, tests, and the production build. See [TESTS.md](TESTS.md).
