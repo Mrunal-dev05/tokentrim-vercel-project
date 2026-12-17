@@ -2,7 +2,7 @@
 
 ## Automated suite
 
-The model catalogue, deterministic cost engine, and intake normalizer are implemented in `tokentrim-vercel/src/lib/costEngine.js`. The React application imports these same functions. The Node built-in test runner tests the shared implementation in `tokentrim-vercel/tests/costEngine.test.mjs`.
+The model catalogue, deterministic cost engine, and intake normalizer are implemented in `tokentrim-vercel/src/lib/costEngine.js`. The React application imports these same functions. The Node built-in test runner tests the shared cost engine in `tokentrim-vercel/tests/costEngine.test.mjs` and the server-side request guards in `tokentrim-vercel/tests/api-security.test.mjs`.
 
 Run from the application directory:
 
@@ -11,7 +11,7 @@ cd tokentrim-vercel
 npm test
 ```
 
-The suite contains 11 automated tests:
+The suite contains 17 automated tests:
 
 | Test | Coverage |
 |---|---|
@@ -26,6 +26,12 @@ The suite contains 11 automated tests:
 | Invalid intake rejection | Missing, empty, and malformed workload payloads |
 | Intake normalization | Unknown values, numeric bounds, label length, inferred fields |
 | Workload count cap | At most ten workload lines are normalized |
+| Server request allow-list | Accepts only bounded workload text and a supported JSON response schema |
+| Forced generation limits | Server overrides client-supplied output tokens, temperature, and response mode |
+| Description length cap | Rejects descriptions over 1,500 characters |
+| Schema and prompt caps | Rejects malformed schemas and oversized system prompts |
+| Per-IP window keys | Keeps requests in a stable one-hour UTC-based window |
+| Daily budget expiry | Resets the shared budget counter after UTC midnight |
 
 ## Project checks
 
@@ -46,4 +52,4 @@ The lint command is a small repository-specific source-hygiene check for acciden
 
 ## Coverage gaps
 
-The tests cover cost calculations and intake normalization. They do not yet cover React interactions, browser localStorage, URL-hash handling in a real browser, Vercel function behavior, abuse limits, or a live Gemini key. The automated suite makes no live provider requests.
+The tests cover the deterministic cost engine, client intake normalization, and pure server request-guard helpers. They do not exercise a live Upstash database, concurrent Redis calls, the deployed Vercel function, a live Gemini key, browser interactions, or end-to-end report sharing. The suite makes no live provider requests. The deployed endpoint must be smoke-tested after the owner configures its secrets.
