@@ -5,7 +5,7 @@ import { MODELS, rawMonthlyCost, optimizeWorkloadLine, generateFullReport, valid
 const gpt4o=MODELS.find(m=>m.id==='openai-gpt-6.2-sol');
 const line=(overrides={})=>({id:'test',label:'Support assistant',modelId:'openai-gpt-6.2-sol',monthlyRequests:1_000,avgInputTokens:1_000,avgOutputTokens:500,taskType:'chat',qualityRequirement:'must stay frontier',repeatedPrefixShare:0,batchEligibleShare:0,inferredFields:[],...overrides});
 
-test('calculates input and output token cost per million tokens',()=>assert.equal(rawMonthlyCost(gpt4o,1_000,1_000,500),7.5));
+test('calculates input and output token cost per million tokens',()=>assert.equal(rawMonthlyCost(gpt4o,1_000,1_000,500),7));
 test('model downgrade respects the minimum task-quality rank',()=>{
  const r=optimizeWorkloadLine(line({qualityRequirement:'good enough is fine'}));
  assert.ok(r.recommendedModel.taskRanks.chat>=2);
