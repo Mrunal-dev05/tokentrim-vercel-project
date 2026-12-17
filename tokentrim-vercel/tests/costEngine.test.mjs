@@ -13,8 +13,8 @@ test('model downgrade respects the minimum task-quality rank',()=>{
 });
 test('prompt caching uses the selected model after downgrade',()=>{
  const r=optimizeWorkloadLine(line({avgInputTokens:10_000,avgOutputTokens:1_000,repeatedPrefixShare:.5}));
- assert.equal(r.recommendedModel.id,'mistral-large-4-0');
- assert.equal(r.breakdown.cachingSavings,3.15);
+ assert.equal(r.recommendedModel.id,'groq-openai-gpt-oss-120b');
+ assert.equal(r.breakdown.cachingSavings,0.8);
 });
 test('batch savings apply only to eligible post-cache spend',()=>{
  const r=optimizeWorkloadLine(line({avgInputTokens:10_000,avgOutputTokens:1_000,batchEligibleShare:.4}));
@@ -56,4 +56,19 @@ test('intake validation normalizes unknown values and clamps numeric fields',()=
 test('intake validation processes no more than ten workload lines',()=>{
  const lines=Array.from({length:12},(_,i)=>({label:`Workload ${i+1}`,modelId:'openai-gpt-6.2-sol',monthlyRequests:1_000,avgInputTokens:500,avgOutputTokens:100,taskType:'chat',qualityRequirement:'good enough is fine',repeatedPrefixShare:.1,batchEligibleShare:0,inferredFields:[]}));
  assert.equal(validateExtractedPayload({lines}).length,10);
+});
+
+
+test('current catalogue has 17 entries across the six assignment providers', () => {
+  assert.equal(MODELS.length, 17);
+  assert.deepEqual(
+    [...new Set(MODELS.map((model) => model.provider))].sort(),
+    ['Anthropic', 'DeepSeek', 'Google', 'Groq (open-weight)', 'Mistral', 'OpenAI']
+  );
+});
+
+test('catalogue does not invent a third DeepSeek API model and labels Groq preview', () => {
+  assert.equal(MODELS.filter((model) => model.provider === 'DeepSeek').length, 2);
+  const qwen = MODELS.find((model) => model.id === 'groq-qwen-qwen3.8-27b');
+  assert.equal(qwen.availability, 'preview');
 });
