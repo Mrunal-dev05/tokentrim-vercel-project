@@ -88,6 +88,10 @@ The application is intentionally documented in its current location. It has not 
 - **Recharts and Lucide React:** provide the current chart and icon components without a separate dashboard template.
 - **Vercel function:** keeps the Gemini key on the server side. This is a narrow proxy, not a full backend.
 
+## Model catalogue and price assumptions
+
+The current static catalogue has 17 entries checked against official provider documentation on 2026-12-17: three each from OpenAI, Anthropic, Google, and Mistral; two from DeepSeek (the current API lists two); and three Groq-hosted open-weight entries (GPT-OSS 120B/20B production, Qwen 3.8 27B preview). The application uses rank heuristics to filter model candidates; they are not benchmark-proven cross-provider equivalence claims. Batch discounts are enabled only where the provider documentation supports them. DeepSeek estimates use peak-hour rates; off-peak rates are lower. Details and context-tier caveats are recorded in PRICING_SOURCES.md and MODEL_TIERS.md.
+
 ## Deterministic cost calculation
 
 For a workload line, the baseline is:
