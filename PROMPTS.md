@@ -4,7 +4,7 @@
 
 The application uses Gemini only for converting a plain-English workload description into structured workload lines. The cost engine does not call the LLM; all cost calculations are deterministic code in `src/App.tsx`.
 
-The frontend calls the local application route `/api/gemini`. The Vercel function reads `GEMINI_API_KEY` from the server environment and forwards the JSON request to `gemini-3-flash-preview`.
+The frontend calls the local application route `/api/gemini`. The Vercel function requires `GEMINI_API_KEY`, `UPSTASH_REDIS_REST_URL`, and `UPSTASH_REDIS_REST_TOKEN`. It rejects unsupported request shapes and enforces input/body/schema limits before forwarding a request to `gemini-3-flash-preview`. If either provider credentials or the Redis guard are unavailable, the API fails closed.
 
 ## Current system prompt
 
@@ -96,7 +96,9 @@ The current `validateExtractedPayload` function:
 - Clamps repeated-prefix and batch-eligible shares to the 0–1 range.
 - Keeps string values in `inferredFields`.
 
-The retry delays are 1, 2, and 4 seconds, allowing up to four attempts. If extraction ultimately fails, the UI displays an error and leaves the manual workload editor available.
+The retry delays are 1, 2, and 4 seconds, allowing up to four attempts for retryable failures. HTTP 400, 401, 403, 429, and 503 responses are surfaced without retrying. If extraction ultimately fails, the UI displays the server error and leaves the manual workload editor available.
+
+The server fixes `responseMimeType` to `application/json`, `temperature` to 0, and `maxOutputTokens` to 900. It rejects descriptions over 1,500 characters, system prompts over 9,000 characters, response schemas over 7,000 characters, and serialized request bodies over 24,000 bytes. Upstash Redis stores a 15-request/hour/IP counter and a shared 250-request/day counter. Each accepted call reserves $0.02; this is a fixed call-reservation budget rather than exact provider usage reconciliation.
 
 ## Why the prompt is structured this way
 
