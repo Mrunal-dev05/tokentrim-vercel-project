@@ -11,7 +11,7 @@ cd tokentrim-vercel
 npm test
 ```
 
-The suite contains 18 automated tests:
+The suite contains 20 automated tests:
 
 | Test | Coverage |
 |---|---|
@@ -33,6 +33,8 @@ The suite contains 18 automated tests:
 | Per-IP window keys | Keeps requests in a stable one-hour UTC-based window |
 | Daily budget expiry | Resets the shared budget counter after UTC midnight |
 | Daily reserve arithmetic | 250 accepted requests × $0.02 reserve equals a $5 nominal daily request budget |
+| Model catalogue coverage | Confirms 17 entries across all six assignment providers |
+| Availability guard | Confirms DeepSeek has only two official API models and Groq Qwen is marked preview |
 
 ## Project checks
 
