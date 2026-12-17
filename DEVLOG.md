@@ -22,6 +22,14 @@ This log is reconstructed from GitHub commit metadata and repository changes. Co
 - Verification: the CI run for commit `4f7399ba44b08b650f263771206ec1238e4b87db` completed lint, type-check, tests, and production build successfully.
 - Timestamp range: approximately 00:41–00:42 IST.
 
+## 2026-12-17 (IST) — Live verification, screenshots, and server-side AI guard
+
+- Changes: captured the actual deployed workload form, deterministic results page, and share modal with a browser; replaced the broken screenshot binaries and updated README disclosures.
+- Changes: added request/body/schema validation, output-token bounds, an Upstash-backed per-IP/hour limit, and a shared daily request-reservation counter. The route fails closed when required secrets are missing.
+- Tests: expanded the suite to 18 tests covering cost arithmetic, intake normalization, bounded server requests, rate-limit key windows, daily reset, and the $5 reservation arithmetic.
+- Verification: local clone passed lint, type-check, all 18 tests, and production build. Vite still reports a large JavaScript chunk warning.
+- Limitation: the Vercel project environment-variable list was empty at audit time; Gemini and Upstash are not configured. Browser screenshots show the manual/sample path, not a live Gemini extraction.
+
 ## Timeline qualification
 
 The visible Git history covers **one IST calendar date: 2026-12-17**. It does not prove work across five or six distinct days, nor does it establish hours spent. The assignment's multi-day Git-history criterion is not met by the visible commits. Add any earlier local work only if it is supported by genuine contemporaneous records; do not backdate or fabricate commits.
