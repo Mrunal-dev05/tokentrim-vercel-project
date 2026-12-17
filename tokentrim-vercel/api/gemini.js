@@ -6,7 +6,7 @@ import {
   MAX_DAILY_REQUESTS,
   MAX_REQUESTS_PER_IP_PER_HOUR,
   RESERVED_USD_PER_REQUEST
-} from './security.js';
+} from '../src/lib/apiSecurity.js';
 
 const GEMINI_MODEL = 'gemini-3-flash-preview';
 const REDIS_TIMEOUT_MS = 4_000;
