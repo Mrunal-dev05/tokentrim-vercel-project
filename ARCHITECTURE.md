@@ -10,7 +10,9 @@ flowchart TD
     UI --> M[Manual workload editor]
     UI --> P[Plain-English workload text]
     P --> V[/POST api/gemini/]
-    V --> G[Google Gemini API]
+    V --> B[Server size and schema validation]
+    B --> R[(Upstash Redis counters)]
+    R --> G[Google Gemini API]
     G --> V
     V --> J[Gemini JSON response]
     J --> VAL[Client-side validation and normalization]
@@ -66,8 +68,11 @@ The application is intentionally documented in its current location. It has not 
 1. The user writes a workload description in the AI intake panel.
 2. The browser builds a Gemini request containing the description, an application-generated list of valid model IDs, an instruction prompt, and a JSON response schema.
 3. The browser sends the request to `POST /api/gemini`.
-4. `api/gemini.js` checks the HTTP method and whether `GEMINI_API_KEY` exists, then forwards the request to Google's `gemini-3-flash-preview` generate-content endpoint.
-5. The frontend reads the first candidate's text, parses the JSON, and passes it to `validateExtractedPayload`.
+4. `api/gemini.js` rejects unsupported methods, missing secrets, malformed bodies, empty descriptions, descriptions over 1,500 characters, system prompts over 9,000 characters, schemas over 7,000 characters, and serialized bodies over 24,000 bytes.
+5. The route fixes JSON response mode, temperature 0, and `maxOutputTokens: 900`; client-supplied generation settings and tools are not forwarded.
+6. Before the provider call, the route increments an IP/hour counter (maximum 15 requests per IP/hour) and a shared UTC-day counter (maximum 250 calls/day). Each accepted call reserves $0.02, so the configured daily reservation ceiling is 250 × $0.02 = $5. The counters are stored in Upstash Redis; if Redis is absent or unavailable, the route fails closed and does not call Gemini.
+7. The server sends the bounded request to Google's `gemini-3-flash-preview` generate-content endpoint.
+8. The frontend reads the first candidate's text, parses the JSON, and passes it to `validateExtractedPayload`.
 6. The validator rejects an empty or malformed top-level payload, limits the number of workload lines to ten, uses known model/task/quality options, trims labels, clamps numeric fields, and records inferred fields.
 7. The extracted workloads are displayed for user review and editing. The user can also use the manual editor if AI extraction fails.
 8. Workload data is held in React state and persisted to browser `localStorage`.
@@ -95,11 +100,11 @@ plus:
 
 The optimizer then applies the code's sequential levers: (1) cheapest model meeting the configured task rank, (2) cache-read savings on the selected model, (3) the configured batch-eligible share, (4) routing for eligible task types and non-frontier workloads, and (5) a flat 20% Meterline committed-capacity assumption. The sequence is intended to avoid counting caching against a model that was already replaced. The implementation and current assumptions are in `src/App.tsx`.
 
-## Cost and latency controls: current state vs required hardening
+## Cost and latency controls: current implementation and remaining caveats
 
-Current client-side controls include a maximum of ten parsed workload lines, numeric clamps in the response normalizer, retries with 1/2/4-second delays, a UI session counter of 15 successful AI parses, and a displayed $5/day cap. These are not sufficient production controls: the counter and spend amount are in React state and reset on refresh; they can be bypassed by calling the API endpoint directly. The serverless function currently has no per-IP rate limit, maximum request-body size, persistent daily usage ledger, or hard spend cutoff.
+The serverless route validates HTTP method and input shape, enforces a 24,000-byte body limit, a 1,500-character user description limit, a 9,000-character system prompt limit, and a 7,000-character response-schema limit. It overrides generation settings to JSON mode, temperature 0, and at most 900 output tokens. It uses Upstash Redis counters for 15 requests/hour/IP and a shared 250-call UTC-day ceiling. Each accepted request consumes a $0.02 reservation, giving a nominal $5/day request-budget ceiling. If Redis or the API key is unavailable, the route fails closed and does not send a request to Gemini.
 
-Before public launch, enforce request limits and a daily budget in the serverless layer or an API gateway, validate the incoming body server-side, set an explicit input-size ceiling, record provider usage/cost, and return a clear 429/503 response when a limit is reached. Use a persistent store for the counters rather than browser state.
+This is a conservative request-reservation budget, not exact provider token-usage billing. It assumes the bounded request remains within the reserve when priced at the documented Gemini 3 Flash Preview standard rate. Re-check the price and token bounds whenever the model or prompt changes; add actual provider usage reconciliation and alerting before treating the cap as a finance-grade guarantee. The Vercel project currently has no Gemini or Upstash variables configured, so AI intake remains disabled until the owner supplies them. Manual form and deterministic calculation do not depend on these secrets.
 
 ## What would change for 10,000 reports per day
 
