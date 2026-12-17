@@ -184,7 +184,7 @@ function decodeSharePayload(encoded) {
     return arr.map((item, idx) => ({
       id: `shared-${idx}`,
       label: item.l || `Workload #${idx + 1}`,
-      modelId: item.m || 'openai-gpt-4o',
+      modelId: item.m || MODELS[0].id,
       monthlyRequests: Number(item.r) || 10000,
       avgInputTokens: Number(item.i) || 1000,
       avgOutputTokens: Number(item.o) || 250,
@@ -329,7 +329,7 @@ export default function App() {
       {
         id: `line-${Date.now()}`,
         label: `Workload #${prev.length + 1}`,
-        modelId: 'openai-gpt-4o',
+        modelId: 'openai-gpt-6.2-sol',
         monthlyRequests: 100000,
         avgInputTokens: 1200,
         avgOutputTokens: 300,
