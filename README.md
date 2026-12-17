@@ -6,7 +6,7 @@ TokenTrim is a React and TypeScript web app for estimating LLM API spend across 
 
 ## What the app currently does
 
-- Provides 18 hard-coded model entries grouped across OpenAI, Anthropic, Google, Mistral, DeepSeek, and Groq-hosted Llama.
+- Provides 17 model entries across OpenAI, Anthropic, Google, Mistral, DeepSeek, and Groq-hosted open-weight models. DeepSeek currently exposes two supported API models; Groq's third entry is labelled preview-only.
 - Lets a user enter multiple workloads manually or describe them in plain English.
 - Sends plain-English extraction requests through the Vercel function at `/api/gemini`; the server reads `GEMINI_API_KEY` and requires the Upstash Redis environment variables for persistent request limits.
 - Validates request shape and bounds on the server, restricts the Gemini response size, then validates and normalizes parsed workload fields in the browser before showing them for review.
@@ -14,7 +14,7 @@ TokenTrim is a React and TypeScript web app for estimating LLM API spend across 
 - Persists editable workloads in browser `localStorage`.
 - Creates a public report URL by putting a reduced workload payload in the URL hash. The email, company name, role, and spend band are not put in that payload.
 
-The pricing and model catalogue are static source-code data. They need a freshness and availability audit before the savings estimates should be used for purchasing decisions. See [PRICING_SOURCES.md](PRICING_SOURCES.md).
+The pricing and model catalogue are static source-code data. Provider rates, model availability, context thresholds, and tokenizer behaviour can change. The catalogue was refreshed against official provider pages on 2026-12-17, but the calculator remains an estimate: it does not include every context tier, cache-write/storage cost, or provider-specific billing modifier. See [PRICING_SOURCES.md](PRICING_SOURCES.md) and [MODEL_TIERS.md](MODEL_TIERS.md).
 
 ## Screenshots and demo
 
@@ -117,7 +117,7 @@ GitHub Actions runs these checks for pushes and pull requests targeting `main`. 
 
 ## Known limitations
 
-- The model catalogue and prices are static and several entries are stale or deprecated according to current provider documentation.
+- The model catalogue is static. Its 17 entries were refreshed against official provider documentation on 2026-12-17, but prices and availability change and should be re-checked before any purchasing decision. DeepSeek currently has only two supported API model IDs in its published API catalogue; Groq's third entry is a preview model.
 - The server guard is implemented, but the connected Vercel project currently has no `GEMINI_API_KEY`, `UPSTASH_REDIS_REST_URL`, or `UPSTASH_REDIS_REST_TOKEN` configured. AI requests therefore fail closed until these are added.
 - The guard uses a fixed $0.02 reservation per successful request, with 250 daily requests and 15 requests/hour/IP. It is not an exact token-usage ledger or a guarantee against upstream pricing changes; the model, prices, and request limits must be reviewed together.
 - No database is connected. Lead details are not saved, transactional email is not sent, and price-drop alerts are not subscribed.
