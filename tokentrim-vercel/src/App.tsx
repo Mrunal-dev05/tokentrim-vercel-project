@@ -40,8 +40,6 @@ import {
 import { MODELS, TASK_TYPES, QUALITY_OPTIONS, HIGH_SPEND_PRESET, LEAN_STACK_PRESET, generateFullReport, validateExtractedPayload } from './lib/costEngine.js';
 
 const STORAGE_KEY = 'tokentrim_workloads_v2';
-const DAILY_CAP_USD = 5.0;
-const SESSION_RATE_LIMIT = 15;
 
 // ============================================================================
 // 2. DETERMINISTIC COST ENGINE (Anti-Double-Counting)
@@ -63,6 +61,8 @@ Defaults when omitted: avgInputTokens=800 (2200 for RAG/long system prompt), avg
     systemInstruction: { parts: [{ text: systemPrompt }] },
     generationConfig: {
       responseMimeType: 'application/json',
+      maxOutputTokens: 900,
+      temperature: 0,
       responseSchema: {
         type: 'OBJECT',
         properties: {
@@ -121,11 +121,16 @@ Defaults when omitted: avgInputTokens=800 (2200 for RAG/long system prompt), avg
       });
 
       if (!response.ok) {
+        const errorPayload = await response.json().catch(() => ({}));
+        const message = errorPayload?.error || `API returned status ${response.status}`;
+        if ([400, 401, 403, 429, 503].includes(response.status)) {
+          throw new Error(message);
+        }
         if (attempt < delays.length) {
           await new Promise((r) => setTimeout(r, delays[attempt]));
           continue;
         }
-        throw new Error(`API returned status ${response.status}`);
+        throw new Error(message);
       }
 
       const result = await response.json();
@@ -205,8 +210,6 @@ export default function App() {
 
   // Header & AI intake controls
   const [aiEnabled, setAiEnabled] = useState(true);
-  const [dailySpendUsd, setDailySpendUsd] = useState(0.04);
-  const [sessionRequests, setSessionRequests] = useState(0);
 
   // Plain-English intake state
   const [plainText, setPlainText] = useState('');
@@ -348,30 +351,18 @@ export default function App() {
     e.preventDefault();
     if (!plainText.trim()) return;
 
-    if (dailySpendUsd >= DAILY_CAP_USD) {
-      setIntakeError('Daily $5.00 AI spend cap reached. Please use the manual workload editor below.');
-      return;
-    }
-
-    if (sessionRequests >= SESSION_RATE_LIMIT) {
-      setIntakeError(`Session rate limit reached (${SESSION_RATE_LIMIT} requests/hr). Please edit fields manually below.`);
-      return;
-    }
-
     setIsParsing(true);
     setIntakeError(null);
     setReviewBanner(false);
 
     try {
       const extractedLines = await fetchGeminiWithBackoff(plainText.trim());
-      setSessionRequests((prev) => prev + 1);
-      setDailySpendUsd((prev) => Number((prev + 0.002).toFixed(4)));
       setWorkloads(extractedLines);
       setReviewBanner(true);
       setShowResults(false);
-    } catch {
+    } catch (error) {
       setIntakeError(
-        'AI extraction failed or returned invalid data. No worries—your manual workload editor below is 100% ready.'
+        error?.message || 'AI extraction failed or returned invalid data. No worries—your manual workload editor below is 100% ready.'
       );
     } finally {
       setIsParsing(false);
@@ -667,16 +658,9 @@ export default function App() {
 
             {/* Right Controls: AI Toggle + Spend Cap */}
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2 text-xs bg-slate-900 border border-slate-800 px-3 py-2 rounded-lg">
+              <div className="flex items-center gap-2 text-xs bg-slate-900 border border-slate-800 px-3 py-2 rounded-lg" title="Server-side guard requires Gemini and Upstash Redis environment variables. Manual workload entry remains available without them.">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="text-slate-400">AI Cap:</span>
-                <span className="font-mono font-semibold text-slate-200">
-                  ${dailySpendUsd.toFixed(3)} / ${DAILY_CAP_USD.toFixed(2)}/day
-                </span>
-                <span className="text-slate-600">|</span>
-                <span className="text-slate-400">
-                  {sessionRequests}/{SESSION_RATE_LIMIT} req
-                </span>
+                <span className="text-slate-300">Server budget guard: 15 req/hr/IP · $5/day maximum reserve</span>
               </div>
 
               <button
