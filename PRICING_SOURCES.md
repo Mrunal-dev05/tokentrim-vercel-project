@@ -1,94 +1,88 @@
 # Pricing Sources
 
-**Checked:** 2026-12-17. **Important:** this file records the numeric values currently hard-coded in `tokentrim-vercel/src/App.tsx` and identifies the official provider pages checked for freshness. It does not certify that every configured rate is still purchasable or current. Several model IDs are deprecated, retired, or no longer shown on current provider rate cards. Do not present the current app's estimates as reliable until the model catalogue and rates are refreshed.
+**Checked:** 2026-12-17. All prices are USD per 1 million tokens (MTok) unless noted. The catalogue contains 17 model entries across six providers. Prices below are the standard input/output rates used by the deterministic cost engine, except DeepSeek where the conservative peak-hour rate is used.
 
-All code rates below are USD per 1 million input/output tokens. The `batchDiscount` column is the fraction currently hard-coded by the app; it is an application assumption, not a claim that the provider offers that exact discount to every listed model.
-
-## Server-side intake model — Gemini 3 Flash Preview
-
-The AI intake endpoint uses `gemini-3-flash-preview`. Google's Gemini Developer API pricing page lists standard paid-tier text input at **$0.50 per 1M tokens** and output at **$3.00 per 1M tokens**, with context-cache read pricing listed separately. Source: [Gemini Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing) — checked 2026-12-17.
-
-The API guard limits the request body to 24,000 bytes, the user description to 1,500 characters, the system prompt to 9,000 characters, the response schema to 7,000 characters, and output to 900 tokens. It reserves $0.02 per accepted request and stops after 250 accepted calls in a UTC day (250 × $0.02 = $5 nominal reserved budget). The reservation is a conservative request-count control, **not a token-usage ledger**; it must be recalculated if the model, provider rate, or input/output bounds change. The API fails closed if the Gemini key or Upstash Redis variables are absent.
+> **Estimate limitations:** the calculator does not model all context-length tiers, provider-specific tokenizers, cache-write fees, cache-storage fees, regional premiums, or every pricing modifier. The cache calculation uses the published cache-read rate but subtracts no cache-write or storage cost. Batch discounts are applied as a percentage to post-cache spend. Treat estimates as directional scenarios, not invoices or purchasing quotations.
 
 ## OpenAI
 
-Official source: [OpenAI API pricing](https://developers.openai.com/api/docs/pricing) — checked 2026-12-17.
+Official sources: [API pricing](https://developers.openai.com/api/docs/pricing) and [Models](https://developers.openai.com/api/docs/models) — checked 2026-12-17.
 
-| Model in code | Input | Output | Cache read | Code batch discount | Audit |
-|---|---:|---:|---:|---:|---|
-| GPT-4o | $2.50 | $10.00 | $1.25 | 50% | Stale: current pricing page marks GPT-4o deprecated; current listed price is not the value in this app. |
-| GPT-4o mini | $0.15 | $0.60 | $0.075 | 50% | Stale: current pricing page marks GPT-4o mini deprecated; current listed price is not the value in this app. |
-| GPT-4.1 nano | $0.10 | $0.40 | $0.025 | 50% | Re-check exact model availability and rate; not validated by this repository. |
+| API model ID | Display name | Input | Output | Cached input | Batch discount |
+|---|---|---:|---:|---:|---:|
+| `gpt-6.3-astra` | GPT-6.3 Astra | $8.00 | $40.00 | $0.40 | 50% |
+| `gpt-6.2-sol` | GPT-6.2 Sol | $2.00 | $10.00 | $0.10 | 50% |
+| `gpt-6-luna` | GPT-6 Luna | $0.10 | $0.50 | $0.01 | 50% |
 
-The same `batchDiscount: 0.50` value is configured for all three entries. It needs to be tied to the correct API batch pricing terms before production use.
+The pricing page lists eligible Batch API rates at 50% of standard for these models. This application uses the standard rate as baseline and a 50% discount on batch-eligible post-cache spend. The implementation does not separately model prompt-cache write charges (30-minute or 12-hour writes).
 
 ## Anthropic
 
-Official source: [Claude API pricing documentation](https://platform.claude.com/docs/en/about-claude/pricing) — checked 2026-12-17.
+Official sources: [Claude model overview](https://platform.claude.com/docs/en/models/overview), [Pricing](https://platform.claude.com/docs/en/about-claude/pricing), and [Prompt caching pricing](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) — checked 2026-12-17.
 
-| Model in code | Input | Output | Cache read | Code batch discount | Audit |
-|---|---:|---:|---:|---:|---|
-| Claude Sonnet 4 | $3.00 | $15.00 | $0.30 | 50% | Older model name; not validated against the current model rate card. |
-| Claude 3.5 Haiku | $0.80 | $4.00 | $0.08 | 50% | Older model name; not validated against the current model rate card. |
-| Claude 3 Haiku | $0.25 | $1.25 | $0.03 | 50% | Older model name; not validated against the current model rate card. |
+| API model ID | Display name | Input | Output | Cache read | Batch discount |
+|---|---|---:|---:|---:|---:|
+| `claude-fable-5-2` | Claude Fable 5.2 | $8.00 | $40.00 | $0.20 | 50% |
+| `claude-sonnet-5-5` | Claude Sonnet 5.5 | $2.00 | $10.00 | $0.10 | 50% |
+| `claude-haiku-5-5` | Claude Haiku 5.5 | $0.10 | $0.50 | $0.01 | 50% |
 
-The application models cache reads but does not model cache-write charges. The 50% batch field is a generic hard-coded assumption and must be checked against the provider's actual batch rules.
+Haiku 5.5 rates shown here are for prompts up to 100,000 tokens. Larger prompts have higher input/output/cache rates; the calculator does not model that context-dependent tier. Anthropic's Batch API applies a 50% input/output discount. Cache-write charges (5-minute and 1-hour) are not included in the calculator's cache savings.
 
 ## Google Gemini
 
-Official sources: [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) and [Google Cloud Model Garden pricing](https://cloud.google.com/model-garden/pricing) — checked 2026-12-17.
+Official source: [Gemini Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing) — checked 2026-12-17.
 
-| Model in code | Input | Output | Cache read | Code batch discount | Audit |
-|---|---:|---:|---:|---:|---|
-| Gemini 2.5 Pro | $1.25 | $10.00 | $0.31 | 50% | The code's base input/output pair matches the listed standard rate for the documented 2.5 Pro context tier; cache and batch assumptions still need context/eligibility checks. |
-| Gemini 2.5 Flash | $0.15 | $0.60 | $0.0375 | 50% | Mismatch: the current official rate card displays different standard input/output rates for Gemini 2.5 Flash. |
-| Gemini 2.0 Flash-Lite | $0.075 | $0.30 | $0.01875 | 50% | Confirm model availability and exact current rate before retaining this entry. |
+| API model ID | Display name | Input | Output | Cache read | Batch discount |
+|---|---|---:|---:|---:|---:|
+| `gemini-3.1-pro-preview` | Gemini 3.1 Pro Preview | $2.00 | $12.00 | $0.20 | 50% |
+| `gemini-3.6-flash` | Gemini 3.6 Flash | $1.50 | $7.50 | $0.15 | 50% |
+| `gemini-3.1-flash-lite` | Gemini 3.1 Flash-Lite | $0.25 | $1.50 | $0.025 | 50% |
 
-Google pricing can depend on model version, context length, modality, caching, and processing tier. The current cost engine does not model all such dimensions.
+Gemini 3.1 Pro prices in the catalogue assume prompts up to 200,000 tokens; larger prompts have higher rates. Google's paid-tier Batch API lists a 50% cost reduction. Context-cache storage is billed separately (per million cached tokens per hour) and is not included in the savings calculation.
 
 ## Mistral
 
-Official source: [Mistral API pricing](https://docs.mistral.ai/inference/pricing) — checked 2026-12-17.
+Official sources: [API pricing](https://docs.mistral.ai/inference/pricing), [Batch processing](https://docs.mistral.ai/inference/batch-processing), and [Model catalogue](https://docs.mistral.ai/models) — checked 2026-12-17.
 
-| Model in code | Input | Output | Cache read | Code batch discount | Audit |
-|---|---:|---:|---:|---:|---|
-| Mistral Large | $2.00 | $6.00 | Not configured | 50% | Current rate card lists newer Mistral Large models and different prices. |
-| Mistral Small 3.1 | $0.10 | $0.30 | Not configured | 50% | Re-check exact model version and rate; current catalogue has newer Small family entries. |
-| Ministral 3B | $0.04 | $0.04 | Not configured | 50% | Re-check exact model version and rate; current rate card lists newer Ministral 3 family pricing. |
+| API model ID | Display name | Input | Output | Cached input | Batch discount |
+|---|---|---:|---:|---:|---:|
+| `mistral-large-4-0` | Mistral Large 4 | $0.70 | $2.10 | $0.07 | 50% |
+| `mistral-small-4-0-26-03` | Mistral Small 4 | $0.15 | $0.60 | $0.015 | 50% |
+| `ministral-3b-2512` | Ministral 3 3B | $0.10 | $0.10 | $0.01 | 50% |
 
-No prompt-cache read price is configured for these entries. The 50% batch discount is an app assumption and is not proven by the model records.
+Mistral's Batch Processing documentation describes a 50% discount. The cache-hit rates shown are the published cached-input rates. Any cache-write or cache-storage terms not represented in that rate card are not modelled here.
 
 ## DeepSeek
 
-Official source: [DeepSeek API model pricing](https://api-docs.deepseek.com/quick_start/pricing/) — checked 2026-12-17.
+Official sources: [Models & pricing](https://api-docs.deepseek.com/quick_start/pricing/) and [API introduction](https://api-docs.deepseek.com/) — checked 2026-12-17.
 
-| Model in code | Input | Output | Cache read | Code batch discount | Audit |
-|---|---:|---:|---:|---:|---|
-| DeepSeek-R1 | $0.55 | $2.19 | $0.14 | 50% | The current official rate card focuses on newer V4 model IDs; this entry is not validated against the current schedule. |
-| DeepSeek-V3 | $0.27 | $1.10 | $0.07 | 50% | Legacy model entry; verify model alias, cache pricing, and peak/off-peak billing before use. |
-| DeepSeek-V3 Off-Peak | $0.135 | $0.55 | $0.035 | 0% | The app hard-codes a separate off-peak model entry. Current provider pricing uses different model names and explicit peak/off-peak rules; this entry must be replaced or revalidated. |
+| API model ID | Display name | Input (peak) | Output (peak) | Cache hit (peak) | Batch discount |
+|---|---|---:|---:|---:|---:|
+| `deepseek-v4-pro` | DeepSeek V4 Pro | $1.32 | $3.96 | $0.044 | 0% |
+| `deepseek-flash` | DeepSeek Flash (V4.1) | $0.30 | $1.20 | $0.006 | 0% |
 
-The application does not model DeepSeek's full peak/off-peak schedule or all cache conditions.
+DeepSeek documents peak and off-peak prices; the application uses peak rates for a conservative baseline. Off-peak rates for input, output, and cache hits are 50% lower. The current official API model page lists these two model IDs; a third current DeepSeek API model was not added or invented. No DeepSeek Batch discount is applied because the checked API price schedule does not document one.
 
-## Groq-hosted Llama
+## Groq-hosted open-weight models
 
-Official sources: [Groq supported models and pricing](https://console.groq.com/docs/models) and [Groq model deprecations](https://console.groq.com/docs/deprecations) — checked 2026-12-17.
+Official sources: [Supported models and prices](https://console.groq.com/docs/models), [GPT-OSS 120B pricing](https://console.groq.com/docs/model/openai/gpt-oss-120b), [GPT-OSS 20B pricing](https://console.groq.com/docs/model/openai/gpt-oss-20b), and [Structured outputs](https://console.groq.com/docs/structured-outputs) — checked 2026-12-17.
 
-| Model in code | Input | Output | Cache read | Code batch discount | Audit |
-|---|---:|---:|---:|---:|---|
-| Llama 3.3 70B | $0.59 | $0.79 | Not configured | 25% | Groq announced shutdown for developer-tier usage on 2026-08-16; the current model page lists it as enterprise/contact-sales. |
-| Llama 4 Scout 17B | $0.11 | $0.34 | Not configured | 25% | Groq's deprecation page records shutdown on 2026-07-17. |
-| Llama 3.1 8B Instant | $0.05 | $0.08 | Not configured | 25% | Groq's deprecation page records shutdown on 2026-08-16 for developer-tier usage. |
+| API model ID | Display name | Input | Output | Cached input | Batch discount | Availability |
+|---|---|---:|---:|---:|---:|---|
+| `openai/gpt-oss-120b` | GPT-OSS 120B on Groq | $0.33 | $0.71 | $0.17 | 0% | Production |
+| `openai/gpt-oss-20b` | GPT-OSS 20B on Groq | $0.17 | $0.36 | $0.09 | 0% | Production |
+| `qwen/qwen3.8-27b` | Qwen 3.8 27B on Groq | $0.80 | $4.00 | Not listed | 0% | Preview |
 
-The current code therefore contains three Groq entries that should not be represented as generally available developer-tier choices. The hard-coded 25% batch discount is not substantiated by the current model pricing table.
+Groq lists GPT-OSS 120B and 20B as production models and publishes cached-input rates for both. Qwen 3.8 27B is listed as a preview model; it is included only as a clearly marked preview catalogue entry, not as a production recommendation. The checked Groq price list does not list Batch API discounts for these models, so the application applies none.
 
-## Cross-provider assumptions that are not provider prices
+## Cross-provider assumptions in the cost engine
 
-- Prompt caching savings are calculated from the configured input rate minus `cacheReadPer1M`; cache-write costs and provider-specific cache eligibility are not modeled.
-- The code applies a fixed batch discount per model entry (50% for most providers and 25% for Groq) to the batch-eligible share. These values are not verified per model in the code.
-- Meterline committed capacity is modeled as a flat 20% reduction after the other levers. This is an assignment assumption, not a public provider list price.
-- The routing destination is hard-coded as Gemini 2.0 Flash-Lite. Its model availability and price must be refreshed before production use.
+1. **Prompt caching:** cache savings are estimated as repeated-prefix tokens multiplied by (standard input price − published cache-read price). Cache writes, cache-storage duration, minimum cache-prefix lengths, cache hit probability, and provider-specific eligibility are not included. The result may overstate net savings.
+2. **Batch:** the model's configured batch discount is applied to the share of requests marked as delay-tolerant, after cache savings. Only providers with a documented discount in the sources above have a non-zero batch rate.
+3. **Routing:** the current engine routes a fixed 35% of eligible non-batch chat, RAG, and classification traffic to Gemini 3.1 Flash-Lite. This is an explicit scenario assumption, not a measured traffic split.
+4. **Meterline committed capacity:** the engine applies a flat 20% reduction after the provider-level levers. This is an assignment assumption, not a published Meterline commercial offer.
+5. **Quality:** model ranks are task-level product heuristics. They are not a claim of measured cross-provider equivalence; see [MODEL_TIERS.md](MODEL_TIERS.md).
 
-## Required next step
+## Maintenance
 
-Refresh the model list and rate table from current official provider pages, record the exact model ID, standard input/output price, cache-read and cache-write rates where applicable, batch schedule, context tier, pricing mode, and the date checked. Then update the same constants in `src/App.tsx` and add tests that pin the calculations to the refreshed values.
+Re-check the official source pages before using the estimates for a real purchasing decision. Record the model ID, standard and cache rates, batch policy, context thresholds, availability state, and the date checked. Update the catalogue and automated tests together. The app should never label these estimates as verified savings or audited customer spend.
