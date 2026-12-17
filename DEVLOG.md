@@ -26,8 +26,9 @@ This log is reconstructed from GitHub commit metadata and repository changes. Co
 
 - Changes: captured the actual deployed workload form, deterministic results page, and share modal with a browser; replaced the broken screenshot binaries and updated README disclosures.
 - Changes: added request/body/schema validation, output-token bounds, an Upstash-backed per-IP/hour limit, and a shared daily request-reservation counter. The route fails closed when required secrets are missing.
-- Tests: expanded the suite to 18 tests covering cost arithmetic, intake normalization, bounded server requests, rate-limit key windows, daily reset, and the $5 reservation arithmetic.
-- Verification: local clone passed lint, type-check, all 18 tests, and production build. Vite still reports a large JavaScript chunk warning.
+- Changes: refreshed the static model catalogue to 17 current provider entries and replaced retired IDs/rates with official 2026-12-17 rate-card values. DeepSeek's two-model API catalogue and Groq's preview-only Qwen entry are explicitly documented.
+- Tests: expanded the suite to 20 tests covering cost arithmetic, intake normalization, bounded server requests, rate-limit key windows, daily reset, $5 reservation arithmetic, and model-catalogue availability.
+- Verification: local clone passed lint, type-check, all 20 tests, and production build. Vite still reports a large JavaScript chunk warning.
 - Limitation: the Vercel project environment-variable list was empty at audit time; Gemini and Upstash are not configured. Browser screenshots show the manual/sample path, not a live Gemini extraction.
 
 ## Timeline qualification
