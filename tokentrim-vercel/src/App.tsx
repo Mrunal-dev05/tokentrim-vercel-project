@@ -819,7 +819,7 @@ export default function App() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                   {/* Model */}
                   <div>
-                    <label className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                    <label htmlFor={`current-model-${line.id}`} className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
                       <span>Current Model</span>
                       {isInferred(line, 'modelId') && (
                         <span className="text-[10px] font-semibold bg-amber-900/80 text-amber-300 px-1.5 py-0.5 rounded">
@@ -828,6 +828,8 @@ export default function App() {
                       )}
                     </label>
                     <select
+                      id={`current-model-${line.id}`}
+                      aria-label="Current model"
                       value={line.modelId}
                       onChange={(e) => updateLine(line.id, { modelId: e.target.value })}
                       className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100 focus:outline-none focus:border-blue-500"
@@ -842,7 +844,7 @@ export default function App() {
 
                   {/* Monthly Requests */}
                   <div>
-                    <label className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                    <label htmlFor={`monthly-requests-${line.id}`} className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
                       <span>Monthly Requests</span>
                       {isInferred(line, 'monthlyRequests') && (
                         <span className="text-[10px] font-semibold bg-amber-900/80 text-amber-300 px-1.5 py-0.5 rounded">
@@ -851,8 +853,10 @@ export default function App() {
                       )}
                     </label>
                     <input
+                      id={`monthly-requests-${line.id}`}
                       type="number"
                       min={1}
+                      aria-label="Monthly requests"
                       value={line.monthlyRequests}
                       onChange={(e) =>
                         updateLine(line.id, {
@@ -865,7 +869,7 @@ export default function App() {
 
                   {/* Avg Input Tokens */}
                   <div>
-                    <label className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                    <label htmlFor={`avg-input-tokens-${line.id}`} className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
                       <span>Avg Input Tokens</span>
                       {isInferred(line, 'avgInputTokens') && (
                         <span className="text-[10px] font-semibold bg-amber-900/80 text-amber-300 px-1.5 py-0.5 rounded">
@@ -874,8 +878,10 @@ export default function App() {
                       )}
                     </label>
                     <input
+                      id={`avg-input-tokens-${line.id}`}
                       type="number"
                       min={1}
+                      aria-label="Average input tokens"
                       value={line.avgInputTokens}
                       onChange={(e) =>
                         updateLine(line.id, {
@@ -888,7 +894,7 @@ export default function App() {
 
                   {/* Avg Output Tokens */}
                   <div>
-                    <label className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                    <label htmlFor={`avg-output-tokens-${line.id}`} className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
                       <span>Avg Output Tokens</span>
                       {isInferred(line, 'avgOutputTokens') && (
                         <span className="text-[10px] font-semibold bg-amber-900/80 text-amber-300 px-1.5 py-0.5 rounded">
@@ -897,8 +903,10 @@ export default function App() {
                       )}
                     </label>
                     <input
+                      id={`avg-output-tokens-${line.id}`}
                       type="number"
                       min={1}
+                      aria-label="Average output tokens"
                       value={line.avgOutputTokens}
                       onChange={(e) =>
                         updateLine(line.id, {
@@ -911,7 +919,7 @@ export default function App() {
 
                   {/* Task Type */}
                   <div>
-                    <label className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                    <label htmlFor={`task-type-${line.id}`} className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
                       <span>Task Type</span>
                       {isInferred(line, 'taskType') && (
                         <span className="text-[10px] font-semibold bg-amber-900/80 text-amber-300 px-1.5 py-0.5 rounded">
@@ -920,6 +928,8 @@ export default function App() {
                       )}
                     </label>
                     <select
+                      id={`task-type-${line.id}`}
+                      aria-label="Task type"
                       value={line.taskType}
                       onChange={(e) => updateLine(line.id, { taskType: e.target.value })}
                       className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100 focus:outline-none focus:border-blue-500"
@@ -934,7 +944,7 @@ export default function App() {
 
                   {/* Quality Requirement */}
                   <div>
-                    <label className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                    <label htmlFor={`quality-requirement-${line.id}`} className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
                       <span>Quality Requirement</span>
                       {isInferred(line, 'qualityRequirement') && (
                         <span className="text-[10px] font-semibold bg-amber-900/80 text-amber-300 px-1.5 py-0.5 rounded">
@@ -943,6 +953,8 @@ export default function App() {
                       )}
                     </label>
                     <select
+                      id={`quality-requirement-${line.id}`}
+                      aria-label="Quality requirement"
                       value={line.qualityRequirement}
                       onChange={(e) => updateLine(line.id, { qualityRequirement: e.target.value })}
                       className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100 focus:outline-none focus:border-blue-500"
@@ -957,7 +969,7 @@ export default function App() {
 
                   {/* Repeated Prefix Share */}
                   <div>
-                    <label className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                    <label htmlFor={`repeated-prefix-${line.id}`} className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
                       <span>Repeated Prefix: {Math.round(line.repeatedPrefixShare * 100)}%</span>
                       {isInferred(line, 'repeatedPrefixShare') && (
                         <span className="text-[10px] font-semibold bg-amber-900/80 text-amber-300 px-1.5 py-0.5 rounded">
@@ -966,10 +978,12 @@ export default function App() {
                       )}
                     </label>
                     <input
+                      id={`repeated-prefix-${line.id}`}
                       type="range"
                       min={0}
                       max={1}
                       step={0.05}
+                      aria-label="Repeated prefix share"
                       value={line.repeatedPrefixShare}
                       onChange={(e) =>
                         updateLine(line.id, { repeatedPrefixShare: Number(e.target.value) })
@@ -980,7 +994,7 @@ export default function App() {
 
                   {/* Batch Eligible Share */}
                   <div>
-                    <label className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                    <label htmlFor={`batch-eligible-${line.id}`} className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
                       <span>Batch Eligible (24h): {Math.round(line.batchEligibleShare * 100)}%</span>
                       {isInferred(line, 'batchEligibleShare') && (
                         <span className="text-[10px] font-semibold bg-amber-900/80 text-amber-300 px-1.5 py-0.5 rounded">
@@ -989,10 +1003,12 @@ export default function App() {
                       )}
                     </label>
                     <input
+                      id={`batch-eligible-${line.id}`}
                       type="range"
                       min={0}
                       max={1}
                       step={0.05}
+                      aria-label="Batch eligible share"
                       value={line.batchEligibleShare}
                       onChange={(e) =>
                         updateLine(line.id, { batchEligibleShare: Number(e.target.value) })
@@ -1010,7 +1026,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowResults(true)}
-              className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-3 rounded-xl shadow-lg shadow-emerald-950/50 transition"
+              className="inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-6 py-3 rounded-xl shadow-lg shadow-emerald-950/50 transition"
             >
               <DollarSign className="w-4 h-4" />
               Calculate Deterministic Savings
