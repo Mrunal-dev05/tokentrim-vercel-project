@@ -5,7 +5,9 @@ import {
   buildRateLimitKeys,
   secondsUntilUtcMidnight,
   MAX_OUTPUT_TOKENS,
-  MAX_DESCRIPTION_CHARS
+  MAX_DESCRIPTION_CHARS,
+  MAX_DAILY_REQUESTS,
+  RESERVED_USD_PER_REQUEST
 } from '../src/lib/apiSecurity.js';
 
 function validBody() {
@@ -67,4 +69,11 @@ test('rate-limit keys use a stable UTC day and a one-hour window', () => {
 test('daily budget TTL expires after the next UTC midnight', () => {
   const now = Date.UTC(2026, 11, 17, 23, 59, 0);
   assert.equal(secondsUntilUtcMidnight(now), 120);
+});
+
+
+test('daily request reservations do not exceed the configured $5 budget', () => {
+  assert.equal(MAX_DAILY_REQUESTS, 250);
+  assert.equal(RESERVED_USD_PER_REQUEST, 0.02);
+  assert.equal(Number((MAX_DAILY_REQUESTS * RESERVED_USD_PER_REQUEST).toFixed(2)), 5);
 });
