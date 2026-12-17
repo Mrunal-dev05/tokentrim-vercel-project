@@ -4,6 +4,12 @@
 
 All code rates below are USD per 1 million input/output tokens. The `batchDiscount` column is the fraction currently hard-coded by the app; it is an application assumption, not a claim that the provider offers that exact discount to every listed model.
 
+## Server-side intake model — Gemini 3 Flash Preview
+
+The AI intake endpoint uses `gemini-3-flash-preview`. Google's Gemini Developer API pricing page lists standard paid-tier text input at **$0.50 per 1M tokens** and output at **$3.00 per 1M tokens**, with context-cache read pricing listed separately. Source: [Gemini Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing) — checked 2026-12-17.
+
+The API guard limits the request body to 24,000 bytes, the user description to 1,500 characters, the system prompt to 9,000 characters, the response schema to 7,000 characters, and output to 900 tokens. It reserves $0.02 per accepted request and stops after 250 accepted calls in a UTC day (250 × $0.02 = $5 nominal reserved budget). The reservation is a conservative request-count control, **not a token-usage ledger**; it must be recalculated if the model, provider rate, or input/output bounds change. The API fails closed if the Gemini key or Upstash Redis variables are absent.
+
 ## OpenAI
 
 Official source: [OpenAI API pricing](https://developers.openai.com/api/docs/pricing) — checked 2026-12-17.
