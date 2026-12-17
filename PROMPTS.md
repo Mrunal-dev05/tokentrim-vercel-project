@@ -87,7 +87,7 @@ The current `validateExtractedPayload` function:
 - Requires a non-empty `lines` array.
 - Processes no more than ten entries.
 - Trims labels and limits them to 80 characters.
-- Uses a known model ID, falling back to GPT-4o when unknown.
+- Uses a known model ID, falling back to the first current catalogue model (GPT-6.3 Astra) when the model ID is unknown.
 - Clamps monthly requests to 1–1,000,000,000.
 - Clamps average input tokens to 1–2,000,000.
 - Clamps average output tokens to 1–500,000.
