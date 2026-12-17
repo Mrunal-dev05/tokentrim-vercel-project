@@ -6,7 +6,7 @@ import {
   secondsUntilUtcMidnight,
   MAX_OUTPUT_TOKENS,
   MAX_DESCRIPTION_CHARS
-} from '../api/security.js';
+} from '../src/lib/apiSecurity.js';
 
 function validBody() {
   return {
