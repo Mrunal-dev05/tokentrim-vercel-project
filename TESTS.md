@@ -11,7 +11,7 @@ cd tokentrim-vercel
 npm test
 ```
 
-The suite contains 17 automated tests:
+The suite contains 18 automated tests:
 
 | Test | Coverage |
 |---|---|
@@ -32,6 +32,7 @@ The suite contains 17 automated tests:
 | Schema and prompt caps | Rejects malformed schemas and oversized system prompts |
 | Per-IP window keys | Keeps requests in a stable one-hour UTC-based window |
 | Daily budget expiry | Resets the shared budget counter after UTC midnight |
+| Daily reserve arithmetic | 250 accepted requests × $0.02 reserve equals a $5 nominal daily request budget |
 
 ## Project checks
 
