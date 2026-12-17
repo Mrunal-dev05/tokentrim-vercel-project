@@ -22,17 +22,6 @@ import {
   Bell,
   Lock
 } from 'lucide-react';
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend
-} from 'recharts';
-
 // ============================================================================
 // 1. MODEL CATALOG & PRICING DATA (18 Models across 6 Providers)
 // ============================================================================
@@ -40,6 +29,7 @@ import {
 import { MODELS, TASK_TYPES, QUALITY_OPTIONS, HIGH_SPEND_PRESET, LEAN_STACK_PRESET, generateFullReport, validateExtractedPayload } from './lib/costEngine.js';
 
 const STORAGE_KEY = 'tokentrim_workloads_v2';
+const SpendAreaChart = React.lazy(() => import('./components/SpendAreaChart'));
 
 // ============================================================================
 // 2. DETERMINISTIC COST ENGINE (Anti-Double-Counting)
@@ -1145,7 +1135,7 @@ export default function App() {
               </div>
             )}
 
-            {/* Current vs optimized spend chart */}
+            {/* Current vs optimized spend chart — loaded only when the results view is opened. */}
             <div className="tt-chart-card bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
@@ -1155,30 +1145,9 @@ export default function App() {
                 <span className="text-xs text-slate-400">USD / month · by workload</span>
               </div>
               <div className="h-72 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={spendComparisonData} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
-                    <defs>
-                      <linearGradient id="ttCurrentFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#fb7185" stopOpacity={0.30} />
-                        <stop offset="95%" stopColor="#fb7185" stopOpacity={0.015} />
-                      </linearGradient>
-                      <linearGradient id="ttOptimizedFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#10b981" stopOpacity={0.30} />
-                        <stop offset="95%" stopColor="#10b981" stopOpacity={0.015} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 5" stroke="#1e2a3a" vertical={false} />
-                    <XAxis dataKey="name" stroke="#718096" fontSize={11} tickLine={false} axisLine={false} />
-                    <YAxis stroke="#718096" fontSize={11} tickFormatter={(value) => `$${Number(value).toLocaleString()}`} tickLine={false} axisLine={false} />
-                    <Tooltip
-                      formatter={(value, name) => [`$${Number(value).toLocaleString()}/mo`, name === 'current' ? 'Current spend' : 'Optimized spend']}
-                      contentStyle={{ backgroundColor: '#0b1626', borderColor: '#26384d', borderRadius: '12px', color: '#f8fafc' }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: '11px', color: '#94a3b8' }} />
-                    <Area type="monotone" dataKey="current" name="Current spend" stroke="#fb7185" strokeWidth={2.5} fill="url(#ttCurrentFill)" activeDot={{ r: 4 }} />
-                    <Area type="monotone" dataKey="optimized" name="Optimized spend" stroke="#10b981" strokeWidth={2.5} fill="url(#ttOptimizedFill)" activeDot={{ r: 4 }} />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <React.Suspense fallback={<div className="h-full flex items-center justify-center text-sm text-slate-500">Loading chart…</div>}>
+                  <SpendAreaChart data={spendComparisonData} />
+                </React.Suspense>
               </div>
             </div>
 
@@ -1361,22 +1330,9 @@ export default function App() {
                 <span>${report.totalMonthlySavings.toLocaleString()}/mo estimated · {report.lines.length} workloads</span>
               </div>
               <div className="tt-share-preview-chart">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={spendComparisonData}>
-                    <defs>
-                      <linearGradient id="ttModalCurrent" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#fb7185" stopOpacity={0.35} />
-                        <stop offset="100%" stopColor="#fb7185" stopOpacity={0.01} />
-                      </linearGradient>
-                      <linearGradient id="ttModalOptimized" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#10b981" stopOpacity={0.35} />
-                        <stop offset="100%" stopColor="#10b981" stopOpacity={0.01} />
-                      </linearGradient>
-                    </defs>
-                    <Area type="monotone" dataKey="current" stroke="#fb7185" strokeWidth={2} fill="url(#ttModalCurrent)" />
-                    <Area type="monotone" dataKey="optimized" stroke="#10b981" strokeWidth={2} fill="url(#ttModalOptimized)" />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <React.Suspense fallback={<div className="h-full flex items-center justify-center text-xs text-slate-500">Loading…</div>}>
+                  <SpendAreaChart data={spendComparisonData} compact />
+                </React.Suspense>
               </div>
             </div>
             <button type="button" onClick={handleCopyLink} className="tt-copy-link-button">
