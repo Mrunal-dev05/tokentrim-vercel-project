@@ -14,11 +14,11 @@ TokenTrim is a React and TypeScript web app for estimating LLM API spend across 
 - Persists editable workloads in browser `localStorage`.
 - Creates a public report URL by putting a reduced workload payload in the URL hash. The email, company name, role, and spend band are not put in that payload.
 
-The pricing and model catalogue are static source-code data. The 17-entry catalogue was refreshed against official provider pages on 2026-12-17; provider rates, model availability, context thresholds, and tokenizer behaviour can still change. The catalogue was refreshed against official provider pages on 2026-12-17, but the calculator remains an estimate: it does not include every context tier, cache-write/storage cost, or provider-specific billing modifier. See [PRICING_SOURCES.md](PRICING_SOURCES.md) and [MODEL_TIERS.md](MODEL_TIERS.md).
+The pricing and model catalogue are static source-code data. The 17-entry catalogue was refreshed against official provider pages on 2026-12-17; provider rates, model availability, context thresholds, and tokenizer behaviour can still change. The calculator remains an estimate: it does not include every context tier, cache-write/storage cost, or provider-specific billing modifier. See [PRICING_SOURCES.md](PRICING_SOURCES.md) and [MODEL_TIERS.md](MODEL_TIERS.md).
 
 ## Screenshots and demo
 
-These are real browser screenshots of the deployed TokenTrim website, captured on 2026-12-17. The workload/results views use the built-in High-Spend sample preset. Dollar amounts and savings percentages are illustrative because they are based on sample workloads and simplified pricing assumptions, not verified customer billing.
+These are real browser screenshots of the deployed TokenTrim website, captured after the current catalogue and accessibility updates on 2026-12-17. The workload/results views use the built-in High-Spend sample preset. Dollar amounts and savings percentages are illustrative because they are based on sample workloads and simplified pricing assumptions, not verified customer billing.
 
 ### Workload input
 
@@ -114,6 +114,15 @@ npm run build
 ```
 
 GitHub Actions runs these checks for pushes and pull requests targeting `main`. Tests cover the deterministic cost engine and intake normalization, not browser interactions or live API behavior.
+
+## Latest quality checks (2026-12-17)
+
+- GitHub Actions on `main`: lint, TypeScript type-check, 20 automated tests, and production build — passed.
+- Local production build: initial JavaScript bundle 205.06 kB minified (61.21 kB gzip); charts are lazy-loaded in a separate 399.23 kB chunk (109.35 kB gzip).
+- Lighthouse mobile on the deployed URL: Performance **100**, Accessibility **100**, Best Practices **100**.
+- Browser smoke test: HTTP 200, no page/console errors, results chart and share modal open, 390px viewport has no horizontal overflow.
+
+Lighthouse is a point-in-time lab result, not a guarantee across devices, networks, or later deployments. The test used a sample workload; the estimated savings are not verified customer results.
 
 ## Known limitations
 

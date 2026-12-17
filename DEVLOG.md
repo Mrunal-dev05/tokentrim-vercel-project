@@ -31,6 +31,13 @@ This log is reconstructed from GitHub commit metadata and repository changes. Co
 - Verification: local clone passed lint, type-check, all 20 tests, and production build. Vite still reports a large JavaScript chunk warning.
 - Limitation: the Vercel project environment-variable list was empty at audit time; Gemini and Upstash are not configured. Browser screenshots show the manual/sample path, not a live Gemini extraction.
 
+## 2026-12-17 (IST) — Accessibility and performance audit
+
+- Changes: added explicit accessible names for all workload controls and increased the primary calculate button's text contrast.
+- Verification: Lighthouse mobile on the production URL scored 100 Performance / 100 Accessibility / 100 Best Practices. Browser smoke check returned HTTP 200, no JavaScript console/page errors, and no horizontal overflow at 390px.
+- Performance: chart library was moved to a lazy-loaded component; initial JS bundle measured 205.06 kB minified (61.21 kB gzip); chart chunk 399.23 kB (109.35 kB gzip).
+- Verification: latest GitHub Actions run on `f7f4508925ce5916a9e1b1095d649ecc921870c9` passed lint, type-check, 20 tests, and production build.
+
 ## Timeline qualification
 
 The visible Git history covers **one IST calendar date: 2026-12-17**. It does not prove work across five or six distinct days, nor does it establish hours spent. The assignment's multi-day Git-history criterion is not met by the visible commits. Add any earlier local work only if it is supported by genuine contemporaneous records; do not backdate or fabricate commits.
